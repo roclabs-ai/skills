@@ -1,0 +1,4 @@
+interface:
+  display_name: "源码交付"
+  short_description: "整理可接管的项目源码，核对依赖与授权材料，验证构建和制包流程"
+  default_prompt: "使用 $source-delivery 准备当前项目的源码交付，按实际技术栈筛选依赖、验证独立构建并整理接管说明。"
