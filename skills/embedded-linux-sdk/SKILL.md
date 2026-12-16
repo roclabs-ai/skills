@@ -1,6 +1,6 @@
 ---
 name: embedded-linux-sdk
-description: 为 T113（Tina Linux / TinaLinux）或 T507（Longan / Buildroot）选择和验证嵌入式 Linux 开发环境。用于新建应用、Qt 交叉编译、排查 Docker、OrbStack 或 Apple Container 中的交叉工具链与 tina-qt、t507-qt 镜像问题，以及用全局 dpctl 整理、签名和检查 T113 升级包。可检查完整固件构建的前置条件。普通桌面 Qt 和无关容器任务无需使用。
+description: 为 T113（Tina Linux / TinaLinux）或 T507（Longan / Buildroot）选择和验证嵌入式 Linux 开发环境。用于初始化 C、C++、Python、Shell、Qt 工程或开发说明、Qt 交叉编译、排查 Docker、OrbStack 或 Apple Container 中的交叉工具链与 tina-qt、t507-qt 镜像问题，以及用全局 dpctl 整理、签名和检查 T113 升级包。可检查完整固件构建的前置条件。普通桌面 Qt 和无关容器任务无需使用。
 ---
 
 # 嵌入式 Linux 开发环境
@@ -14,11 +14,23 @@ description: 为 T113（Tina Linux / TinaLinux）或 T507（Longan / Buildroot�
 3. 本技能可安装在任意位置。优先使用用户或项目指定的 SDK 根目录，其次检查已有的 `SDK_ROOT`、当前 SDK 工作区和应用同级的 `embedded-linux-sdk`。核对根目录下可执行的 `sdk` 和 `platforms/<板卡>/platform.json`。不要从技能安装目录推算 SDK 位置。多个候选冲突时核对项目记录，仍无法确定时再询问。使用已安装的 dpctl 编译已有 T113 应用无需另找 SDK 仓库。
 4. 将确认的仓库绝对路径记为 `SDK_ROOT`，设 `SDK="$SDK_ROOT/sdk"`。读取所选平台的 `platform.json`，按 `target`、`loader`、`qt`、`prefix`、`images` 核对 SDK 的默认版本与产物。项目指定的 T113 覆盖值按 dpctl 实际解析结果处理。T113 的 ARM64 和 AMD64 镜像升级时都可能沿用原名。用清单中的 `manifest` 或 `config` 核对本机镜像编号，用 `images/SHA256SUMS` 核对离线归档。不要把本机路径、镜像标签或主机架构写死在新项目中。
 
+## 初始化工程
+
+从已确认的 SDK 运行 `"$SDK" init --help`，核实当前版本支持的类型。将 `BOARD` 设为已确认的 `t113` 或 `t507`，`KIND` 选 `c`、`cpp`、`python`、`sh`、`qt` 或 `docs-only`。
+
+~~~sh
+"$SDK" init "$BOARD" "$APP_REPO" --kind "$KIND" --dry-run
+~~~
+
+预览不落盘。用户要求创建时核实目录和冲突后去掉 `--dry-run`。已有文件默认跳过，先核对平台和构建入口是否相容。仅按明确要求覆盖或初始化 Git。旧版 SDK 缺少入口时先查平台示例，不调用已退役的初始化 Skill。
+
+C/C++ 在匹配目标的平台环境运行 `make -n` 核对工具链，再执行 `make check && make` 并检查实际产物。Python 和 Shell 用 `make check` 检查语法，另查设备解释器。Qt 使用下表对应入口。设备参数以目标工程为准，生成脚本不授权连接或部署。
+
 ## 按任务选择入口
 
 | 任务 | 操作 |
 | --- | --- |
-| T113 新建工程、编译、整理依赖、制包、验签或构建平台运行时 | 读 [T113 应用与发布](references/t113.md)。在应用目录使用全局 `dpctl`。从 SDK 调用 `"$SDK" build t113 "$APP_REPO"` 也交给它编译。 |
+| T113 Qt 新建工程、编译、整理依赖、制包、验签或构建平台运行时 | 读 [T113 应用与发布](references/t113.md)。在应用目录使用全局 `dpctl`。从 SDK 调用 `"$SDK" build t113 "$APP_REPO"` 也交给它编译。 |
 | T507 新建或编译 Qt 应用、检查运行库 | 读 [T507 工程](references/t507.md)。使用 `"$SDK" build t507 "$PRO"`，其中 `PRO` 是工程文件绝对路径。按该项目约定处理发布。 |
 | 检查、导入或重建镜像，进入容器，排查工具异常，验证 SDK 或准备固件 | 读 [容器与固件](references/containers.md)。查看安装状态用 `"$SDK" list`，按需验证指定板卡。 |
 
