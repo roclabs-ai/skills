@@ -25,6 +25,10 @@ class DistributionTest(unittest.TestCase):
             entry.write_text("#!/bin/sh\nexit 0\n")
             entry.chmod(0o755)
             digest = hashlib.sha256(entry.read_bytes()).hexdigest()
+            images = "a" * 64 + "  t113/a.tar\n" + "b" * 64 + "  t507/b.tar\n"
+            (sdk / "images").mkdir()
+            (sdk / "images/SHA256SUMS").write_text(images)
+            (skill / "scripts/images.sha256").write_text(images)
             manifest.write_text(f"{digest}  sdk\n")
             dpctl = base / "dpctl"
             dpctl.write_text("#!/bin/sh\necho --probe\n")
@@ -97,3 +101,61 @@ class DistributionTest(unittest.TestCase):
                         target = (doc.parent / link).resolve()
                         self.assertIn(entry.parent.resolve(), target.parents, (doc, link))
                         self.assertTrue(target.is_file(), (doc, link))
+
+    def test_sdk_platform_isolation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            tools = base / 'checker'
+            shutil.copytree(ROOT / 'skills/embedded-linux-sdk/scripts', tools)
+            sdk = base / 'SDK with spaces'
+            files = ['sdk', 'images/SHA256SUMS', 'platforms/t113/platform.json',
+                     'platforms/t507/platform.json', 'scripts/build-tina-qt-arm64-oci.sh',
+                     'scripts/t113-docker-build.sh']
+            digest = hashlib.sha256(b'baseline').hexdigest()
+            (tools / 'sdk.sha256').write_text(''.join(f'{digest}  {name}\n' for name in files))
+            for name in files[:2] + [files[3]]:
+                path = sdk / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'baseline')
+            (sdk / 'sdk').chmod(0o755)
+            dpctl = base / 'dpctl'
+            dpctl.write_text('#!/bin/sh\ntouch "$MARK"\nexit 99\n')
+            dpctl.chmod(0o755)
+            images = f'{digest}  t113/a.tar\n{digest}  t507/b.tar\n'
+            (tools / 'images.sha256').write_text(images)
+            (sdk / files[1]).write_text(images)
+            mark = base / 'called'
+            env = dict(os.environ, MARK=str(mark), PATH=str(base)+os.pathsep+os.environ['PATH'])
+
+            def check(scope, success):
+                cmd = ['sh', tools / 'check-sdk.sh', sdk, scope]
+                result = subprocess.run(cmd, capture_output=True, env=env)
+                self.assertEqual(result.returncode == 0, success, result.stderr)
+
+            check('common', True)
+            check('t507', True)
+            (sdk / files[1]).write_text(images.replace('t113/a.tar', 't113/new.tar'))
+            check('t507', True)
+            (sdk / files[1]).write_text(images.replace('t507/b.tar', 't507/new.tar'))
+            check('t507', False)
+            (sdk / files[1]).write_text(images)
+            check('all', False)
+            check('invalid', False)
+            (sdk / files[3]).unlink()
+            check('t507', False)
+            (sdk / files[1]).unlink()
+            check('common', True)
+            self.assertFalse(mark.exists())
+            for name in files[1:]:
+                if name == files[3]:
+                    continue
+                path = sdk / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'baseline')
+            (sdk / files[1]).write_text(images.splitlines()[0]+'\n')
+            check('t113', False)
+            self.assertTrue(mark.exists())
+            dpctl.write_text('#!/bin/sh\necho --probe\n')
+            check('t113', True)
+            (sdk / files[4]).write_bytes(b'drift')
+            check('t113', False)

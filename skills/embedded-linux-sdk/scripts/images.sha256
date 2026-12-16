@@ -1,0 +1,10 @@
+c70f060b7be585afb0f032f942d4bffc73bf3358df7ec6976e7e9fd849342726  t113/amd64/tina-qt-5.12.9-cmake3.22.tar.gz
+900c7cf4c4b82c48a50508aa91f774ff039ef9d130a1ce769291d6e42e496ef5  t113/arm64/qt-5.12.9-arm-qt-linux-arm64-hosttools.tar.gz
+ef944c9a0260becec243d196d17113c292e6ef66a48f5216da563336465a884b  t113/arm64/tina-qt-5.12.9-cmake3.22-arm64.oci.tar
+1bcbfca05d2dab6be0c642cefd98b72e53e53a46004e8832c1d6f12e94417ab2  t113/arm64/tina-toolchain-linux-arm64.tar.gz
+fdbc6adede2cead14bf14affba23a496cde0799bedc6642ebb4ef7f7d35a1bd7  t113/legacy/t113-arm-qt-ubuntu18.04-armqt.tar.gz
+c3f0afd1d634f94969de64480a02e777c657e03966aed2685a3b232c2b8e9667  t113/legacy/t113-arm-qt-ubuntu18.04-build.tar.gz
+e2720df9ce9d98f70cf7a55c869af28e35fcd561b4cc85ed8effe1c5b8192322  t113/legacy/t113-arm-qt-ubuntu18.04-hostbuild.tar.gz
+6e86b792a774126a0f709039f299ac53ead37c0249c7327ac284921966609601  t113/legacy/ubuntu-18.04.tar.gz
+200737bb8f0bc651fdc36b334d2d5e3d933f17ffbd7796500624b495e12c8801  t507/amd64/t507-qt-5.12.5-gcc7.4.1-amd64.tar
+160bc41da985b79ca4f865e82890499ab23ee769ee2b96503194bdcd1a0bc95c  t507/arm64/t507-qt-5.12.5-gcc7.4.1-arm64.tar

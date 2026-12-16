@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill 图鉴 · 任务指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f4;color:#20231f;font:15px/1.65 "PingFang SC","Microsoft YaHei",sans-serif;--ink:#20231f;--line:#dedfd7;--orange:#ff612a}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:focus-visible,a:focus-visible{outline:3px solid #e45a22;outline-offset:3px}svg{display:block;flex-shrink:0}.wrap{width:min(1160px,91%);margin:auto}
+header{border-bottom:1px solid var(--line)}header .wrap,.row,.actions,.heading{display:flex;align-items:center;justify-content:space-between}header .wrap{height:74px}.logo{display:flex;gap:10px;align-items:center;font:bold 22px system-ui;letter-spacing:-.8px}
+.actions{gap:24px;font-size:14px}.actions button{height:38px}.actions button:hover,.link:hover{color:#bb410e}#saved{border:1px solid #d5d7cf;padding:0 14px;border-radius:9px;background:white}#saved[aria-pressed=true]{background:#ffeadf;color:#99340d;border-color:#ffb499}#count{font:13px ui-monospace,monospace}
+.hero{position:relative;display:flex;align-items:center;min-height:300px;padding:42px 0;isolation:isolate}.hero>div{width:55%}h1{font-size:clamp(38px,4.1vw,58px);letter-spacing:-2px;line-height:1.2;margin:0 0 12px;font-weight:750}h1 span{color:var(--orange)}.hero p{color:#60645e;margin:0 0 25px;font-size:16px}
+.search{display:flex;align-items:center;gap:13px;padding:0 16px;height:56px;background:white;border:1px solid #cfd1c8;border-radius:13px;box-shadow:0 3px 0 #1f32110a;color:#666c62;max-width:570px}.search:focus-within{border-color:#eb682d;box-shadow:0 0 0 3px #ff612a20}.search input{outline:0;background:none;border:none;flex:1;min-width:0;color:var(--ink);font-size:16px}kbd{border:1px solid var(--line);border-radius:5px;line-height:24px;width:25px;text-align:center;color:#777;background:#fafaf7}
+.art{position:absolute;width:43%;right:0;height:96%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 90%,transparent)}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 21px;border-bottom:1px solid var(--line)}nav button{font-size:14px;padding:8px 16px;border-radius:30px;border:1px solid var(--line);background:#fff;gap:8px}nav small{opacity:.72;font:12px ui-monospace,monospace}nav button:hover{border-color:#999}nav button[aria-pressed=true],.primary{color:white;background:var(--ink);border-color:var(--ink)}
+.heading{margin:22px 0 17px}h2,h3,p{margin:0}h2{font-size:21px;letter-spacing:-.4px}.heading small{font:14px system-ui;color:#686e65;margin-left:10px}.switch{display:flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:#eeefe9}.switch button{width:34px;height:27px;border-radius:6px;color:#757a71}.switch [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #0001}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:64px}
+article{position:relative;display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:16px;padding:23px;transition:.16s}article:hover{transform:translateY(-3px);border-color:#bcbeb4;box-shadow:0 6px 18px #252d1c0a}
+.title{display:flex;align-items:center;gap:13px;padding-right:22px}.tile{border-radius:13px;display:grid;place-items:center;width:47px;height:47px;flex-shrink:0;background:var(--bg);color:var(--fg)}h3{font-size:18px;line-height:1.4}code,.id{font:12px/1.5 ui-monospace,Menlo,monospace;color:#6a7169;overflow-wrap:anywhere}.id{display:block;margin-top:3px}
+.star,.close{position:absolute;right:14px;top:16px;width:37px;height:37px;border-radius:50%;color:#868b82;z-index:1}.star:hover,.close:hover{background:#f6f5ef}.star[aria-pressed=true]{color:#e5591f}.star[aria-pressed=true] svg{fill:#ffdeb9}
+article p{margin:17px 0 19px;color:#51574f;flex:1;line-height:1.75;font-size:14.5px}article .row{border-top:1px solid #eff0eb;padding-top:14px;font-size:13px;color:#73786f}article .row span{display:flex;align-items:center;gap:7px}article .row span:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--fg)}.open{font-weight:550;color:#353a33}.open:after{content:"";position:absolute;inset:0;border-radius:16px}.open:hover{color:#b43e0b}
+#grid.list{grid-template-columns:1fr;gap:10px}.list article{display:grid;grid-template-columns:280px 1fr 100px;gap:18px;align-items:center;padding:16px 60px 16px 20px}.list article p{margin:0}.list article .row{padding:0;border:0;justify-content:flex-end}.list article .row span{display:none}.list .star{top:calc(50% - 19px)}
+dialog{width:min(545px,93%);border:none;border-radius:21px;padding:32px;color:var(--ink);max-height:90dvh}dialog::backdrop{background:#19241e66;backdrop-filter:blur(4px)}body:has(dialog[open]){overflow:hidden}dialog h2{line-height:1.4}dialog h3{font-size:15px;margin:22px 0 6px}dialog p{color:#545951}dialog .title{margin-bottom:20px}.sample{border:1px solid #ebdfd4;background:#fff8f1;border-radius:12px;padding:15px 17px;overflow-wrap:anywhere}.primary{border-radius:8px;padding:8px 14px;margin-top:14px;font-size:14px}.link{color:#b33e0e;font-weight:600;text-decoration:underline;text-underline-offset:4px}dialog .row{border-top:1px solid var(--line);padding-top:18px;margin-top:24px;font-size:14px}.empty{grid-column:1/-1;text-align:center;padding:60px 0;color:#64675e} [hidden]{display:none!important}
+@media(max-width:1030px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:260px}.hero p{font-size:14px}nav button{padding:7px 12px}.list article{grid-template-columns:250px 1fr 82px}}
+@media(max-width:740px){header .wrap{height:62px}.logo{font-size:18px;gap:5px}.actions{gap:12px;font-size:13px}#saved{padding:0 9px}.actions svg{width:16px}.actions button{gap:5px}.hero{min-height:0;padding:32px 0 21px}.hero>div{width:100%}.hero p{max-width:66%;margin:12px 0 20px}.art{width:42%;height:auto;top:10px;right:-4%}.search{height:49px;padding:0 12px;gap:8px}kbd{display:none}nav{gap:6px;padding-bottom:16px}nav button{font-size:13px;padding:6px 11px;gap:5px}nav small{font-size:11px}.heading{margin:17px 0 13px}#grid{grid-template-columns:1fr;gap:13px}article,dialog{padding:20px}.list article{display:block;padding:13px 43px 13px 14px}.list .row,.list article p{display:none}.list article .title{padding:0}.list article .row{display:flex;position:absolute;right:52px;top:calc(50% - 12px)}.list .open{font-size:0}.list .open:after{position:fixed;inset:auto}.list article{cursor:pointer}.list .star{right:7px}.list .tile{width:38px;height:38px}.list h3{font-size:16px}.list .id{font-size:11px}h1{font-size:35px}.hero .art{top:21px}}
+@media(max-width:390px){.actions button:first-child svg,nav small{display:none}.actions{gap:8px}.logo svg{width:26px}.list article .row{right:42px}.list .id{font-size:10px}}
+</style>
+<header><div class="wrap"><div class="logo"><svg width="34" height="36" viewBox="0 0 36 36" fill="none" stroke="#232620" stroke-width="2" stroke-linejoin="round"><path d="m2 24 16 9 16-9-16-9z" fill="#22251f"/><path d="m2 18 16 9 16-9-16-9z" fill="white"/><path d="m2 11 16 9 16-9-16-9z" fill="#ff632a"/></svg>Skill 图鉴</div><div class="actions"><button id="guide">使用指南</button><button id="saved">我的收藏 <span id="count">0</span></button></div></div></header>
+<main class="wrap">
+<section class="hero"><div><h1>你想做什么<span>？</span></h1><p>探索 <span id="total"></span> 个 Skill，从你手头的任务找到合适的帮手。</p>
+<div class="search"><input id="query" aria-label="搜索技能" placeholder="搜索技能或问题，比如「设备卡顿」"><kbd>/</kbd><button id="clear" aria-label="清空搜索" hidden>✕</button></div></div>
+<svg class="art" viewBox="0 0 500 280" aria-hidden="true">
+<defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ccd0c6"/></pattern>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V5" stroke="#252923" stroke-width="1.6"/></pattern>
+<g id="layer" stroke="#242822" stroke-width="2.2" stroke-linejoin="round"><path d="M-105 0v12q0 4 6 7L-9 65q9 5 18 0l90-46q6-3 6-7V0" fill="currentColor"/><path d="M0 55v12l99-48q6-3 6-7V0Z" fill="url(#hatch)"/><path d="M-99-6-9-52Q0-57 9-52L99-6Q111 0 99 6L9 52Q0 57-9 52L-99 6Q-111 0-99-6Z"/></g>
+</defs>
+<rect width="500" height="280" fill="url(#dots)"/>
+<g transform="translate(257 85)">
+<path d="M-205 93-36 8M36 8 205 93M-191 12 5 112 187 19M-105 0v110M105 0v110M0 0v180" fill="none" stroke="#787f75" stroke-dasharray="4 5"/>
+<path d="M-94 121 11 67 119 122 14 177Z" fill="#dcded5"/>
+<use href="#layer" y="97" color="#41453f" fill="#292c27"/>
+<use href="#layer" y="49" color="#e6e7df" fill="#fffffb"/>
+<use href="#layer" color="#ff8751" fill="#ff682e"/>
+<g transform="matrix(1 .51 -1 .51 0 0)" fill="none" stroke="#232720" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-14-16-30 0-14 16M14-16 30 0 14 16M5-24-5 24"/></g>
+<g fill="none" stroke="#252822" stroke-width="1.6"><path d="M-64-10-126-42H-175M66 52l75-39h42M-64 99l-67 34h-52"/><g fill="#fff"><circle cx="-64" cy="-10" r="4"/><circle cx="66" cy="52" r="4"/><circle cx="-64" cy="99" r="4"/><rect x="-181" y="-46" width="8" height="8"/><rect x="183" y="9" width="8" height="8" fill="#ff692c"/><rect x="-191" y="129" width="8" height="8" fill="#ff692c"/></g>
+<path d="M-164 44v16m-8-8h16M120-43v16m-8-8h16M141 118v14m-7-7h14" stroke-width="2"/></g></g></svg>
+</section>
+<nav aria-label="按用途筛选"></nav>
+<div class="heading"><h2 aria-live="polite" id="title"></h2><div class="switch"><button id="cards" aria-label="卡片视图"></button><button id="rows" aria-label="列表视图"></button></div></div>
+<div id="grid"></div>
+</main><dialog aria-labelledby="dt"><button class="close" aria-label="关闭">✕</button><div id="content"></div></dialog>
+<script>
+const groups=['全部','通用开发','平台与固件','日志分析','通信联调','多语言','收款核查','可选工具']
+const colors=['','ffe9dd:c84914','e1eeff:245ab2','e4f2e3:29704d','ece8fc:6f50ac','d9f2ef:08766f','fff0cb:91600a','fbe3ed:a43e69']
+const data=[
+['debug-verify',1,'故障排查与复验','bug','排查程序、网络、MQTT 和 HTTP 故障，核查任务恢复、性能与存储。','保存后偶尔又显示旧值，帮我复现并修复，再检查其他页面有没有同样的问题。','复现步骤、故障依据和复验结果。网络故障会标出连接在哪一步失败。任务中断时会区分已完成、未完成和结果未知的操作。','engineering-review','要全面检查项目质量时，选','性能与存储检查 设备卡顿 启动慢 CPU 内存增长 性能评估 存储空间 磁盘空间不足 空间满了 存储审计 容量 磁盘满 文件写入失败 性能优化 device-resource-check 报错 bug 闪退 修复 wifi Wi-Fi DHCP IP DNS 以太网 网线 断网 连不上网 网络不通 设备网络排查 设备离线 服务器不可达 断线重连 断电与异常恢复 自愈 服务重启 服务器重启 崩溃 任务中断 丢单 数据丢失 重复提交 重复执行 文件写入中断 断电恢复 断电后恢复 重启后丢单 请求超时 device-recovery-check device-network-check mqtt-check api-integration-check MQTT 消息核查 收不到消息 订阅 离线补发 重复投递 重连补发 MQTT重连 MQTT消息丢失 HTTP API 接口联调 接口超时 接口返回成功但没有生效 接口返回200 HTTP 200 鉴权 分页 异步回调 回调乱序'],
+['ui-design',1,'界面设计与评审','layout','为新页面做多套可预览的设计，也能检查已有界面的布局、可读性和交互。','给设备管理首页做三套布局，使用同一批数据，让我能在手机和电脑上对比。','新设计可交付独立预览页面。评审已有界面时会列出问题位置、影响和修改建议。','qt-development','遇到 Qt 触摸事件或控件逻辑问题时，选','UI 前端 美化 网页 视觉 排版 界面不好看 页面不好看 做网页'],
+['engineering-review',1,'工程质量审查','scan','只读审查架构、过度设计、公共组件和隐藏依赖，按影响排出优先级。','审查整个项目，列出最值得先解决的五个问题，给出代码依据，先别改。','每项发现对应具体文件、影响范围、改进建议和验证方法。','debug-verify','只想解决一个具体故障时，选','架构 技术债 重构 重复造轮子 文件归属 维护成本 异常恢复 测试缺口 独立构建'],
+['source-delivery',1,'源码交付','box','整理客户可接管的源码，检查依赖和敏感文件，验证交付副本能否独立构建。','从客户拿到的源码包独立构建，检查是否依赖我的电脑或其他仓库，不要发送文件。','交付清单、依赖与风险、构建验证记录和接管说明。','release-check','交付目标是可发布的版本时，选','打包 交接 源代码 客户接管 独立构建'],
+['release-check',1,'发布与升级验证','rocket','评估发布条件，核实网站、应用或固件升级后实际运行的版本与回退结果。','离线测试通过了，人工还没验收。请核对这次的包，列出发布阻塞项和回退步骤，不要发布。','分别列出放行依据、实际生效范围、未确认项和回退验证状态。','source-delivery','要让客户独立编译源码时，选','部署 发布 验收 发版 上线 人工测试 人工验收 回退 回滚 更新 激活 升级后还是旧版 升级后仍是旧版 升级失败 升级没生效 升级结果核查 device-upgrade-check'],
+['database-check',1,'数据库核查','db','按项目安装。核对数据库写入、查询、锁等待和迁移结果，验证备份能否恢复。','重启后刚保存的配置丢了，请核对 SQLite 文件路径、事务提交和迁移记录。','实际读写的数据库、数据在哪一步出现偏差，以及安全的复验方案。','debug-verify','文件系统只读或磁盘已满时，先选','SQL PostgreSQL 数据丢失'],
+['embedded-linux-sdk',2,'嵌入式 Linux 构建','terminal','配置 T113、T507 开发环境，排查 Qt 交叉编译与容器问题，检查 T113 升级包及 TinaLinux 自启。','T113 项目在容器里找不到 qmake，帮我检查镜像、工具链和工程配置。','目标板和工具链匹配情况、构建命令、失败原因与已验证的产物。','qt-development','已经编译成功，但界面行为异常时，选','device-autostart 开机自启管理 开机启动 自启动 启动脚本 TinaLinux Docker SDK 签名 制包'],
+['qt-development',2,'Qt 界面开发','touch','开发桌面和嵌入式 Qt 界面，排查窗口退出、触摸误触、卡顿与异步更新。','长按按钮偶尔提前松开，帮我对照原始输入和 Qt 事件，找出中断位置。','从输入、控件响应到画面更新的过程，以及可复现的验证步骤。','debug-verify','整台设备变慢或内存持续增加时，选','embedded-qt 桌面Qt 桌面 Qt Windows macOS Linux QML Widgets UI 触控'],
+['mcu-tools',2,'单片机固件开发','chip','检查固件构建、内存布局、中断和任务时序，分析复位原因并准备上板验收。','检查这个 MCU 工程能不能离线编译，把还需要上板测试的项目列出来。','目标板、构建产物、主机测试结果以及待实机确认的清单。','serial-device-check','只想核对串口收发和协议时，选','MCU 固件 Flash RAM 中断 看门狗'],
+['device-log-analysis',3,'应用与设备日志分析','file','整理文本、逐行 JSON 和 ZIP 日志，标出重启、崩溃、内存耗尽、延迟和缺行。','帮我分析这个日志包，查下午两点前后有没有重启，标明文件和行号。','按时间排列的事件与来源，以及日志缺口。项目专用事件按项目文档判读。','debug-verify','想确认重启后业务有没有丢失时，选','log 离线 卡顿'],
+['serial-device-check',4,'串口通信核查','plug','对照原始收发数据和解析代码，定位串口无回包、帧错位、校验失败和超时。','这段 RS485 日志里为什么有请求没回应？帮我按 Modbus RTU 协议核对。','每次请求与响应的配对、校验结果、异常位置和可复测条件。','simulator-integration','想先在电脑上模拟外设时，选','RS232 CRC 串口'],
+['simulator-integration',4,'模拟器联调','monitor','用项目已有的模拟器、虚拟串口或本机测试服务，在电脑上复现超时、断线和恢复过程。','不接真实设备，用现有模拟器复现串口超时，再验证恢复后的第一条消息。','模拟环境、输入数据、双方行为与复现结果，另列必须上实机确认的部分。','serial-device-check','已有原始数据，只需核对协议时，选','roc-simulator 模拟器 虚拟设备 TCP'],
+['i18n-check',5,'多语言验收','language','查找英文页面夹中文、语言切换未生效、缺少翻译和文字被截断的问题。','检查英文版产品页和弹窗，把混入的中文、漏翻译和按钮截断列出来。','按页面和语言列出异常、对应资源、触发条件与复验方法。','ui-design','需要调整多语言界面布局时，选','国际化 中英文 双语'],
+['vending-payment-check',6,'自助设备收款核查','card','逐笔核对收款、设备交付和凭证，排查付款后未出货、金额不符或重复扣款。','凌飞特刷卡扣款后没出水，请用脱敏流水和主板记录核对这笔交易，不要重试扣款。','支付、设备应答、实际交付和凭证各自的状态。仅用于具备收款功能的设备。','device-log-analysis','只有整包日志，需要先整理时间线时，选','小神龙 支付 POS 打印 出水 扣款没出水 扣款不出水 付款没出货 扣钱了没出水'],
+['eli5',7,'初学者图解','image','把复杂概念做成大图、少文字的 HTML 说明页，方便新手直观看懂。','用一张可以打开的 HTML 图解，给初学者讲明白设备和服务器是怎么通信的。','可以在浏览器里查看的图解页面。只想听简单解释时，直接提问即可。','ui-design','想为产品设计实际操作界面时，选','ELI5 教学 可视化'],
+['azure-speech',7,'英语语音练习','mic','生成英语示范朗读，转写录音，分析跟读发音、重音和节奏。','用这段英语和我的录音做跟读评估，指出最需要改善的三个发音。','朗读音频或转写与纠音建议。在线处理需配置 Azure，可能产生费用并向服务发送内容。','eli5','需要图文讲解概念时，选','微软 口语 听力 语音合成 Azure']
+]
+document.getElementById('total').textContent=data.length
+const paths={
+bug:'M6 13a6 6 0 0 0 12 0v-3a6 6 0 0 0-12 0z M12 11v8 M8 5 6 2m10 3 2-3M6 10 3 7m3 6H2m5 4-4 3m15-10 3-3m-3 6h4m-5 4 4 3M7 9h10',
+plan:'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5 1 1 2-2m2 1h3',
+layout:'M3 4h18v16H3zM3 9h18M10 9v11M6 6.5h.1',
+scan:'M3 8V3h5m8 0h5v5M3 16v5h5m2-5a5 5 0 1 1 1 0zm5-1 6 6',
+box:'M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5',
+rocket:'M8 14C10 6 16 3 21 3q0 10-11 14zM8 12H3l4-5h4m1 9v5l5-4v-4M6 16l-3 5 5-3M16 8h.1',
+db:'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+api:'M3 7h17l-4-4m4 14H3l4 4M8 10l-2 2 2 2m8-4 2 2-2 2',
+terminal:'M3 4h18v16H3zM7 9l3 3-3 3m6 0h4',
+touch:'M6 9a6 6 0 1 1 12 0M10 14V8a2 2 0 0 1 4 0v4q7-1 6 5l-2 5H9l-5-8q2-2 6 2',
+chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+file:'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h6',
+up:'M12 16V3m-6 6 6-6 6 6M3 16v5h18v-5',
+gauge:'M3 18a10 10 0 1 1 18 0H3zM12 15l5-6M6 12h1m5-5v1',
+refresh:'M4 10a8 8 0 0 1 15-2l2 3V5m0 6h-6m5 3a8 8 0 0 1-15 2l-2-3v6m0-6h6',
+power:'M12 2v10M7 5a9 9 0 1 0 10 0',
+wifi:'M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',
+nodes:'M9 3h6v6H9zM3 16h6v5H3zm12 0h6v5h-6zM12 9v4m-6 3v-3h12v3',
+plug:'M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v4',
+monitor:'M2 4h20v13H2zM12 17v4m-5 0h10M9 8l5 3-5 3z',
+language:'M2 6h13M8 3v3m4 0Q10 15 3 17M5 10l6 6m1 5 5-12 5 12m-8-4h6',
+card:'M2 5h20v14H2zM2 10h20M6 15h4',
+image:'M3 4h18v16H3zM4 17l5-5 3 3 4-5 5 6M8 8h.2',
+mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8',
+book:'M6 3h12v18l-6-4-6 4z',help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.1',
+search:'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0m12 5 6 6',
+arrow:'M4 12h16m-6-6 6 6-6 6',cards:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',rows:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
+copy:'M8 8h12v13H8zM15 5V3H4v13h1'}
+const $=s=>document.querySelector(s), icon=(key,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+paths[key]+'"/></svg>'
+const grid=$('#grid'),q=$('#query'),dlg=$('dialog'),body=$('#content')
+let group=0,only=false,list=false,favs=new Set()
+const renamed={"embedded-qt": "qt-development", "roc-simulator": "simulator-integration", "device-autostart": "embedded-linux-sdk", "device-upgrade-check": "release-check", "device-resource-check": "debug-verify"}
+try{const saved=JSON.parse(localStorage.skillAtlas||'[]').map(id=>['device-network-check','device-recovery-check','mqtt-check','api-integration-check'].includes(id)?'debug-verify':(renamed[id]||id));favs=new Set(data.filter(x=>saved.includes(x[0])).map(x=>x[0]))}catch{}
+for(const [s,k] of [['#guide','help'],['#saved','book'],['.search','search'],['#cards','cards'],['#rows','rows']])$(s).insertAdjacentHTML('afterbegin',icon(k,k==='search'?21:17))
+$('nav').innerHTML=groups.map((g,i)=>'<button data-filter="'+i+'">'+g+'<small>'+data.filter(x=>!i||x[1]===i).length+'</small></button>').join('')
+function title(x,detail=false){
+ const [bg,fg]=colors[x[1]].split(':')
+ return '<div class="title"><div class="tile" style="--bg:#'+bg+';--fg:#'+fg+'">'+icon(x[3],26)+'</div><div>'+(detail?'<h2 id="dt">'+x[2]+'</h2>':'<h3>'+x[2]+'</h3>')+'<span class="id">'+x[0]+'</span></div></div>'
+}
+function render(){
+ const words=q.value.trim().toLowerCase().replace(/[？?，。！]/g,"").replace(/^\$/,'').split(/\s+/)
+ const items=data.filter(x=>{
+ const hay=(x.slice(0,7).join(' ')+groups[x[1]]+x[9]).toLowerCase()
+ return (!only||favs.has(x[0]))&&(!group||group===x[1])&&words.every(w=>hay.includes(w)||w.replace(/设备|项目|帮我|检查/g,'').length>1&&hay.includes(w.replace(/设备|项目|帮我|检查/g,'')))})
+ $('#saved').setAttribute('aria-pressed',only)
+ $('#count').textContent=favs.size
+ $('#clear').hidden=!q.value;$('kbd').hidden=!!q.value
+ for(const el of document.querySelectorAll('[data-filter]'))el.setAttribute('aria-pressed',+el.dataset.filter===group)
+ $('#title').innerHTML=(only?'我的收藏':q.value.trim()?'搜索结果':group?groups[group]:'全部技能')+'<small>'+items.length+' 个</small>'
+ $('#cards').setAttribute('aria-pressed',!list);$('#rows').setAttribute('aria-pressed',list)
+ grid.className=list?'list':''
+ grid.innerHTML=items.map(x=>'<article data-id="'+x[0]+'" style="--fg:#'+colors[x[1]].split(':')[1]+'">'+title(x)+'<button class="star" aria-label="收藏'+x[2]+'" aria-pressed="'+favs.has(x[0])+'">'+icon('book',20)+'</button><p>'+x[4]+'</p><div class="row"><span>'+groups[x[1]]+'</span><button class="open" aria-label="查看'+x[2]+'用法">查看用法 '+icon('arrow',16)+'</button></div></article>').join('')||'<div class="empty">'+(only&&!favs.size?'还没有收藏，点卡片右上角的书签即可收藏。':'没有匹配的技能，换个关键词或分类试试。')+'<br><button class="primary" id="reset">查看全部技能</button></div>'
+}
+function toggle(id){
+ if(favs.has(id))favs.delete(id);else favs.add(id)
+ try{localStorage.skillAtlas=JSON.stringify([...favs])}catch{}
+ render()
+}
+function show(html){body.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;$('.close').focus()}
+function detail(id){
+ const x=data.find(t=>t[0]===id),other=data.find(t=>t[0]===x[7])
+ let example=x[5]
+ const term=q.value
+ if(id==='release-check' && /升级|旧版|激活|回滚|回退|upgrade/i.test(term)) example='升级后还是旧版，请对照目标包、实际入口和运行版本，检查是否发生回滚，只读分析。'
+ if(id==='embedded-linux-sdk' && /自启|开机启动|启动脚本|autostart/i.test(term)) example='只读核查通过 ADB 连接的 TinaLinux 设备开机启动入口，不改配置、不重启。'
+ if(id==='debug-verify' && /内存|性能|存储|卡顿|磁盘|空间|启动慢|cpu|resource/i.test(term)) example='请核对已有性能与存储记录，比较相同负载下的耗时、内存和卷占用，不压测、不清理。'
+ if(id==='qt-development' && /桌面|windows|macos/i.test(term)) example='桌面 Qt 窗口关闭后偶尔闪退，帮我检查对象销毁顺序和迟到的回调。'
+ if(id==='debug-verify' && /mqtt|订阅|投递|消息|补发/i.test(q.value)){
+   example='MQTT 重连后同一条指令收到了两次。请核对订阅、消息投递和实际执行记录，区分重复收包与重复执行，不重放真实指令。'
+ }else if(id==='debug-verify' && /http|api|接口|鉴权|分页|回调/i.test(q.value)){
+   example='HTTP 接口返回成功，但页面数据没有变化。请对照请求、响应、服务端写入和回读记录，找出第一处偏差，不重复提交。'
+ }else if(id==='debug-verify' && /重启|崩溃|中断|断电|重复|丢失|丢单|恢复|自愈|超时|recovery/i.test(q.value)){
+   example='任务中断后，请对照保存的记录和实际执行结果，查清哪些已完成、哪些仍不确定，有没有重复或遗漏。先只读分析，不重放任务。'
+ }else if(id==='debug-verify' && /wi.?fi|网|离线|连接|服务器|断线|dhcp|dns|ip/i.test(q.value)) example='Wi-Fi 显示已连接但设备仍离线。请先确认哪一端联网，再核对地址、网络出口、域名解析和应用重连记录。只读分析，不切网。'
+ show(title(x,true)+'<p>'+x[4]+'</p><h3>可以这样问</h3><div class="sample"><div id="prompt">$'+id+' '+example+'</div><button class="primary" id="copy">'+icon('copy',16)+'复制提问</button></div><h3>你会得到什么</h3><p>'+x[6]+'</p><h3>相关技能</h3><p>'+x[8]+' <button id="other" class="link">'+other[2]+'</button>。</p><div class="row"><span>'+groups[x[1]]+'</span><button id="mark">'+icon('book')+(favs.has(id)?'取消收藏':'加入收藏')+'</button></div>')
+ $('#other').onclick=()=>detail(other[0])
+ $('#mark').onclick=()=>{toggle(id);$('#mark').innerHTML=icon('book')+(favs.has(id)?'取消收藏':'加入收藏')}
+ $('#copy').onclick=async e=>{
+ const b=e.currentTarget,el=$('#prompt')
+ try{await navigator.clipboard.writeText(el.innerText);b.textContent='已复制 ✓'}
+ catch{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}b.textContent=ok?'已复制 ✓':'已选中，请手动复制'}
+ }
+}
+grid.onclick=e=>{const a=e.target.closest('article');if(a){const id=a.dataset.id;if(e.target.closest('.star')){toggle(id);grid.querySelector('[data-id="'+id+'"] .star')?.focus({preventScroll:true})}else detail(id)}else if(e.target.closest('#reset')){only=false;group=0;q.value='';render()}}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){group=+b.dataset.filter;if(!group){only=false;q.value=''}render()}}
+q.oninput=render;$('#clear').onclick=()=>{q.value='';q.focus();render()}
+$('#saved').onclick=()=>{only=!only;group=0;q.value='';render()}
+$('#cards').onclick=()=>{list=false;render()};$('#rows').onclick=()=>{list=true;render()}
+$('#guide').onclick=()=>show('<h2 id="dt">怎么使用 Skill？</h2><h3>1　从任务开始</h3><p>Skill 是 Codex 可以按需使用的一套工作方法。搜索“卡顿”“升级”或“多语言”等关键词，点开卡片查看示例。</p><h3>2　复制到 Codex</h3><p>在已安装对应技能的项目里，粘贴提问，把示例换成你的实际情况。开头的 $技能名 用来指定技能。也可以直接用自己的话描述任务。</p><h3>3　确认材料和范围</h3><p>附上相关文件或脱敏日志，写清楚要只读分析还是也要修改。本页只提供说明和示例，不会安装技能、连接设备或执行操作。</p><h3>收藏与搜索</h3><p>书签保存在当前浏览器本地，浏览器限制本地存储时仅在本次打开期间有效。按 / 搜索，按 Esc 关闭详情或清空搜索。</p>')
+$('.close').onclick=()=>dlg.close()
+dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}}
+document.onkeydown=e=>{if(dlg.open)return;if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}if(e.key==='Escape'){q.value='';render();q.blur()}}
+render()
+</script>
+</html>

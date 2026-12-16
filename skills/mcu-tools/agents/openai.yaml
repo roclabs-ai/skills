@@ -1,3 +1,3 @@
 interface:
-  display_name: "嵌入式工程检查"
-  short_description: "核对目标板和构建环境，选择项目已有的离线测试与实机验收步骤"
+  display_name: "微控制器固件核查"
+  short_description: "核对工具链、固件布局、内存和任务时序，分开记录离线与上板结果"

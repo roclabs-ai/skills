@@ -27,61 +27,18 @@ class Analysis(unittest.TestCase):
         path.write_text(data, encoding='utf8')
         return path
 
-    def test_time_and_touch(self):
-        p = self.sample('[2026-12-15 10:11:12.555] [性能] pid=42 event=home_hold_released_before_timeout held_ms=850\n'
-                        '2026-12-15T02:11:12.111Z [INFO] [12:00:00.555] RX 72 72 ui=pay card=SECRET\n'
-                        '[12:00:01.111] TX 72 72 ui=pos-pay-ack ok=1')
-        self.assertEqual([e['clock'] for e in self.run_cli(p)['events']], ['utc','local','unknown'])
-        r = self.run_cli(p, '--utc-offset', '+08:00')
-        self.assertEqual([e['line'] for e in r['events']], [2,1,3])
-        self.assertEqual(r['events'][0]['fields'], {'ui': 'pay'})
-        self.assertEqual(r['events'][1]['time'], '2026-12-15T02:11:12.555000+00:00')
-        self.assertEqual(r['flags'], {'clock_backwards': 1})
-
-    def test_gap_and_missing(self):
-        p = self.sample('[2026-12-15 11:00:00] info\n[2026-12-15 10:59:00] [性能] ui_gap_ms=200\n未记录 123 条日志')
-        self.assertEqual(self.run_cli(p)['flags'], {'slow': 1, 'clock_backwards': 1})
-        self.assertEqual(self.run_cli(p, '--slow-ms','201')['counts']['missing_logs'], 1)
-        self.assertNotIn('slow', self.run_cli(p, '--slow-ms','201')['flags'])
-
-    def test_ledger(self):
-        p = self.sample('\n'.join(json.dumps(dict(ts='2026-12-15T01:02:03.123Z', id='SECRET',
-                     amount=123, decimalDigits=2, status=status)) for status in
-                     ('pending_board_ack', 'operator_required', 'board_ack')) + '\n{', 'pos-payment-ledger.jsonl')
-        r = self.run_cli(p)
-        self.assertEqual(r['warnings']['invalid_json'], 1)
-        self.assertEqual({e['fields']['id'] for e in r['events']}, {'R1'})
-        self.assertEqual(r['events'][-1]['event'], 'ledger_board_ack')
-        self.assertFalse(r['flags'])
-
-    def test_zip_and_privacy(self):
-        p = self.root / 'SECRET.zip'
-        with zipfile.ZipFile(p, 'w') as z:
-            z.writestr('../escape.log', 'event=confirmed')
-            z.writestr('SECRET/a.log.1', '[POS_SALE_SUCCEEDED] amount 150 txRef "SECRET"\n'
-                       '[POS_SALE_COMPLETION_UNKNOWN] txRef "SECRET" reason SECRET\n'
-                       '[PRINT_PROVIDER_RESULT] printed false requestId "SECRET2" errorMessage SECRET')
-            z.writestr('a.txt', b'\0binary')
-            z.writestr('photo.jpg', 'event=confirmed')
-        r = self.run_cli(p)
-        self.assertEqual(r['warnings'], {'unsafe_entry':1,'binary':1,'unsupported':1})
-        self.assertEqual(r['total'], 3)
-        self.assertEqual(r['events'][1]['fields']['txRef'], 'R1')
-        self.assertFalse(r['events'][2]['fields']['printed'])
-        self.assertFalse((self.root / 'escape.log').exists())
-
-    def test_update(self):
-        self.sample('0.1.25\n', 'active_version')
-        self.sample('{\n"status":"rollback","old_version":"0.1.25","new_version":"0.1.26","tx_id":"SECRET"}', 'activation_state.json')
-        self.sample('2026-12-15T01:00:00 event=confirmed version=0.1.26 tx_id=SECRET', 'app-switcher.log')
-        r = self.run_cli(self.root)
-        events = {e['event']:e['fields'] for e in r['events']}
-        self.assertEqual(events['state_rollback']['tx_id'], events['confirmed']['tx_id'])
-        self.assertEqual(events['active_version']['version'], '0.1.25')
-        self.assertEqual(events['state_rollback']['new_version'], '0.1.26')
+    def test_limits(self):
+        self.run_cli(self.root / 'missing', fail=True)
+        self.run_cli(self.sample('bad','bad.zip'), fail=True)
+        p = self.sample('x'*65537 + '\nRX 12')
+        self.assertEqual(self.run_cli(p)['warnings']['long_line'], 1)
+        self.run_cli(p, '--utc-offset', '+99:00', fail=True)
+        with p.open('wb') as f:
+            f.truncate(64*1024*1024+1)
+        self.run_cli(p, fail=True)
 
     def test_output(self):
-        p = self.sample('event=evdev_sync_lost\n[性能] lag_ms=400', 'a.log')
+        p = self.sample('Linux version 1\nlag_ms=400', 'a.log')
         out = self.root / 'out.json'
         r = self.run_cli(p, '--show-paths','--limit','0','--output',out)
         self.assertEqual(r['files']['F1']['path'], str(p))
@@ -89,38 +46,88 @@ class Analysis(unittest.TestCase):
         self.run_cli(p, '--output', out, fail=True)
         self.assertEqual(len(json.loads(out.read_text())['events']), 2)
 
-    def test_limits(self):
-        self.run_cli(self.root / 'missing', fail=True)
-        self.run_cli(self.sample('bad','bad.zip'), fail=True)
-        p = self.sample('x'*65537 + '\n[POS_PAYMENT_ACK_MATCHED] sequence 3')
-        self.assertEqual(self.run_cli(p)['warnings']['long_line'], 1)
-        self.run_cli(p, '--utc-offset', '+99:00', fail=True)
-        with p.open('wb') as f:
-            f.truncate(64*1024*1024+1)
-        self.run_cli(p, fail=True)
+    def test_isolation_and_privacy(self):
+        p = self.root / 'SECRET.zip'
+        with zipfile.ZipFile(p, 'w') as z:
+            z.writestr('../escape.log', 'Kernel panic')
+            z.writestr('SECRET.log', 'event=SECRET\nRX 72 id=SECRET lag_ms=250\n'
+                       '2026-01-01T10:00:00 reboot: Restarting system\n'
+                       '2026-01-01T09:00:00 Linux version 5.4')
+            z.writestr('plugin.py', 'raise RuntimeError')
+        r = self.run_cli(p, '--utc-offset', '+08:00')
+        self.assertEqual(r['warnings'], {'unsafe_entry': 1, 'unsupported': 1})
+        self.assertEqual(r['total'], 3)
+        self.assertEqual(r['events'][0]['time'], '2026-01-01T01:00:00+00:00')
+        self.assertEqual(r['flags'], {'slow': 1, 'clock_backwards': 1})
+        self.assertEqual(r['events'][-1]['fields']['id'], 'R1')
 
-    def test_free_text(self):
-        p = self.sample('[PRINT_PROVIDER_RESULT] printed false errorMessage "amount 12345678901 lag_ms=999"\n'
-                        '[POS_SALE_REQUEST] ref "amount 789 lag_ms=600" amount 150')
+    def test_system_event_with_latency(self):
+        r = self.run_cli(self.sample('segfault duration_ms=250\n'
+                                     'reboot: Restarting system delay_ms=201\n'
+                                     '未记录 12 条日志 lag_ms=400\nlag_ms=40'))
+        self.assertEqual([e['event'] for e in r['events']],
+                         ['crash_marker', 'restart_requested', 'missing_logs', 'sample'])
+        self.assertEqual(r['flags'], {'slow': 3})
+
+    def test_generic_failures_and_serial_boundary(self):
+        p = self.sample('RX ui=unknown\nTX AA BB\nERROR: application crashed\n'
+                        'Out of memory: Killed process 102\n[ERROR] failed\n'
+                        'java.lang.OutOfMemoryError\nSegmentation fault')
         r = self.run_cli(p)
-        self.assertEqual(r['events'][0]['fields'], {'printed':False})
-        self.assertEqual(r['events'][1]['fields'], {'amount':150})
-        self.assertFalse(r['flags'])
+        self.assertEqual(r['counts'], {'TX': 1, 'crash_marker': 2,
+                                       'out_of_memory': 2, 'error': 1})
+        self.assertEqual(r['events'][0]['line'], 2)
 
-    def test_confirm_and_precision(self):
-        p = self.sample('2026-12-15T01:02:03.123456789Z confirmed: 0.1.26\n'
-                        'confirmed pending activation: 0.1.27\nunconfirmed: 0.1.28')
-        r = self.run_cli(p)
-        self.assertEqual(r['total'], 2)
-        self.assertEqual(r['events'][0]['time'], '2026-12-15T01:02:03.123456+00:00')
-        self.assertEqual([e['fields']['version'] for e in r['events']], ['0.1.26','0.1.27'])
+    def test_structured_info_preserves_time_without_exposing_content(self):
+        for name in ('app.log', 'app.jsonl'):
+            with self.subTest(name=name):
+                data = '\n'.join(json.dumps(dict(timestamp=f'2026-01-01T{hour}:00:00Z',
+                                                  level=level, message='SECRET pid=99'))
+                                 for hour, level in [('12', 'INFO'), ('10', 'ERROR'), ('09', 'INFO')])
+                report = self.run_cli(self.sample(data, name))
+                self.assertEqual(report['files']['F1']['utc'],
+                                 ['2026-01-01T09:00:00+00:00', '2026-01-01T12:00:00+00:00'])
+                self.assertEqual(report['counts'], {'error': 1, 'clock_backwards': 1})
+                self.assertEqual(report['flags'], {'clock_backwards': 2})
+                self.assertTrue(all(not e['fields'] for e in report['events']))
 
-    def test_restart_and_truncated_ledger(self):
-        self.sample('reboot: Restarting system\nLinux version 5.4\n未记录 12 条日志')
-        self.sample('{"id":"SECRET","status":"pending_board_ack"}\n{"status":"board_ack"', 'ledger.jsonl')
-        r = self.run_cli(self.root)
-        self.assertEqual(r['counts']['kernel_start'], 1)
-        self.assertEqual(r['counts']['restart_requested'], 1)
-        self.assertEqual(r['events'][2]['fields']['omitted'], 12)
-        self.assertEqual(r['flags'], {'no_ledger_result':1})
-        self.assertEqual(r['warnings']['invalid_json'], 1)
+    def test_structured_logs_redact_untrusted_fields(self):
+        record = dict(timestamp='2026-01-01T12:00:00Z', level='error', message='SECRET pid=99 lag_ms=888',
+                      requestId='SECRET', password='SECRET', pid=3, duration_ms=201)
+        for name in ('app.log', 'app.jsonl'):
+            p = self.sample(json.dumps(record)+'\n'+json.dumps(
+                dict(severity='fatal', msg='out of memory SECRET', requestId='SECRET'))+
+                '\n{"level":"info"}\n{"level":[]}\n{"message":', name)
+            r = self.run_cli(p)
+            self.assertEqual(r['warnings'], {'unknown_json': 2, 'invalid_json': 1})
+            self.assertEqual(r['counts'], {'error': 1, 'out_of_memory': 1})
+            first, second = r['events']
+            self.assertEqual(first['clock'], 'utc')
+            self.assertEqual(first['fields'], {'requestId': 'R1', 'pid': 3, 'duration_ms': 201})
+            self.assertEqual(first['flags'], ['slow'])
+            self.assertEqual(second['fields'], {'requestId': 'R1'})
+
+    def test_project_hooks_keep_their_original_input_types(self):
+        import runpy
+        from types import SimpleNamespace
+        reader = runpy.run_path(str(SCRIPT))
+        calls = []
+
+        class Project(reader['Profile']):
+            state_file = 'state.json'
+
+            def record(self, name, obj, alias, fields):
+                calls.append(name)
+                return ('project', 'saved'), ''
+
+            def classify(self, line):
+                if line.startswith('TX ui='):
+                    return 'project', 'display'
+
+        self.sample('{"level":"error"}\nTX ui=custom\nRX ui=unknown\n', 'app.log')
+        self.sample('{"level":"error"}', 'app.jsonl')
+        self.sample('{"level":"error"}', 'state.json')
+        report = reader['analyze'](SimpleNamespace(input=self.root, show_paths=False,
+                                                    utc_offset=None, slow_ms=200), Project())
+        self.assertCountEqual(calls, ['app.jsonl', 'state.json'])
+        self.assertEqual(report['counts'], {'error': 1, 'display': 1, 'saved': 2})

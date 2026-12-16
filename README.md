@@ -4,36 +4,49 @@
 
 | 技能 | 用途 |
 | --- | --- |
-| [create-plan](skills/create-plan/SKILL.md) | 编写可执行的 Markdown 任务清单，按验收结果更新进度。 |
-| [debug-verify](skills/debug-verify/SKILL.md) | 从故障复现到修复复验，检查同类问题。 |
-| [engineering-review](skills/engineering-review/SKILL.md) | 只读审查整个工程的架构、可维护性和测试，按影响排序。 |
-| [frontend-design-directions](skills/frontend-design-directions/SKILL.md) | 为新页面提供多套可独立预览的响应式设计方案。 |
-| [ui-review](skills/ui-review/SKILL.md) | 核查现有界面的显示、交互与尺寸适配，按授权优化并复验。 |
-| [agents](skills/agents/SKILL.md) | 按需检查项目协作约定、方案依据和表达方式。 |
-| [eli5](skills/eli5/SKILL.md) | 用大图和少量文字制作面向初学者的 HTML 图解。 |
-| [model-knowledge-check](skills/model-knowledge-check/SKILL.md) | 按固定题目记录模型离线回答与不确定项，不能据此认证型号或知识截止日期。 |
-| [azure-speech](skills/azure-speech/SKILL.md) | 英语示范朗读、录音转写、跟读评分与音素纠错。见[配置与费用](skills/azure-speech/references/operations.md) |
+| [debug-verify](skills/debug-verify/SKILL.md) | 定位并复验故障、评估性能与存储空间，包含[网络排查清单](skills/debug-verify/references/network-diagnostics.md)、[MQTT 消息核查](skills/debug-verify/references/mqtt-diagnostics.md)、[HTTP 接口联调](skills/debug-verify/references/http-api-diagnostics.md)和[异常恢复清单](skills/debug-verify/references/interruption-recovery.md)。 |
+| [engineering-review](skills/engineering-review/SKILL.md) | 只读审查架构、过度设计、[公共组件与构建依赖](skills/engineering-review/references/boundaries.md)、异常恢复和测试，按影响排序。 |
+| [ui-design](skills/ui-design/SKILL.md) | 设计多套新页面，或评审、比较和优化现有界面。 |
+| [eli5](skills/eli5/SKILL.md) | 可选。用大图和少量文字制作面向初学者的 HTML 图解。 |
+| [azure-speech](skills/azure-speech/SKILL.md) | 可选。英语示范朗读、录音转写、跟读评分与音素纠错。见[配置与费用](skills/azure-speech/references/operations.md) |
 | [source-delivery](skills/source-delivery/SKILL.md) | 筛选客户交付源码、核查依赖与敏感信息，从交付副本验证构建并整理接管说明。 |
-| [release-check](skills/release-check/SKILL.md) | 发布前比对实际基线、候选产物、兼容条件和可执行的回退方案。 |
+| [release-check](skills/release-check/SKILL.md) | 评估发布条件、核实上线后的实际版本与回退结果，分开记录离线测试、实机和人工验收。 |
 | [database-check](skills/database-check/SKILL.md) | 核查数据库实例、事务、结构迁移、数据一致性和备份恢复。 |
-| [api-integration-check](skills/api-integration-check/SKILL.md) | 追踪 HTTP 请求、响应、异步结果、超时重试与重复执行。 |
 | [i18n-check](skills/i18n-check/SKILL.md) | 验收多语言资源、切换、回退、动态内容与界面截断。 |
-| [device-storage-check](skills/device-storage-check/SKILL.md) | 定位设备卷空间、文件节点、只读挂载、日志增长与落盘问题。 |
-| [device-recovery-check](skills/device-recovery-check/SKILL.md) | 重建断电或崩溃前后的任务状态，核对重复、遗漏和后续可用性。 |
-| [embedded-qt](skills/embedded-qt/SKILL.md) | 开发嵌入式 Widgets、QML 页面，追踪触摸、界面阻塞和跨线程状态。 |
+| [qt-development](skills/qt-development/SKILL.md) | 开发桌面和嵌入式 Qt Widgets、QML 页面，追踪触摸、界面阻塞和跨线程状态。 |
 | [serial-device-check](skills/serial-device-check/SKILL.md) | 核对串口、RS232、RS485 与 Modbus RTU 的原始帧、回应和恢复。 |
-| [mqtt-check](skills/mqtt-check/SKILL.md) | 追踪 MQTT 订阅、投递、业务回执、离线队列和重连补发。 |
-| [device-performance-check](skills/device-performance-check/SKILL.md) | 对照启动与操作耗时、CPU、内存和长期运行趋势，验证优化效果。 |
-| [device-network-check](skills/device-network-check/SKILL.md) | 分层定位 Wi-Fi、以太网、地址获取、路由、解析及断线恢复问题。 |
-| [roc-simulator](skills/roc-simulator/SKILL.md) | 选择项目已有模拟器，组织本机隔离联调、故障复现与恢复验证。专用脚本和协议测试随模拟器项目维护。 |
-| [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线排查商务机触摸与界面延迟、凌飞特收款与打印、平台升级异常。见[证据判读](skills/device-log-analysis/references/events.md) |
-| [device-upgrade-check](skills/device-upgrade-check/SKILL.md) | 对照应用包、安装回执、激活状态与运行进程，核查升级是否生效。见[验收清单](skills/device-upgrade-check/tests/验收清单.md) |
+| [simulator-integration](skills/simulator-integration/SKILL.md) | 选择项目已有模拟器，组织本机隔离联调、故障复现与恢复验证。专用脚本和协议测试随模拟器项目维护。 |
+| [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线整理设备日志时间线、缺行和异常。见[判读与限制](skills/device-log-analysis/references/events.md)。 |
 | [vending-payment-check](skills/vending-payment-check/SKILL.md) | 离线核对单笔收款、交付及凭证，查阅项目文档和测试，区分已确认结果和证据缺口。 |
-| [mcu-tools](skills/mcu-tools/SKILL.md) | 嵌入式工程的目标识别、构建排查、离线验证与实机验收准备 |
-| [embedded-linux-sdk](skills/embedded-linux-sdk/SKILL.md) | T113 和 T507 的工程初始化、Qt 交叉编译、容器诊断、T113 升级包制作与验签 |
-| [device-autostart](skills/device-autostart/SKILL.md) | 通过 ADB 部署应用并修改 TinaLinux 开机自启。只在需要变更设备时使用 |
+| [mcu-tools](skills/mcu-tools/SKILL.md) | 微控制器固件构建、内存布局、任务时序、复位核查与上板准备 |
+| [embedded-linux-sdk](skills/embedded-linux-sdk/SKILL.md) | T113 和 T507 的工程初始化、Qt 交叉编译、容器诊断、T113 升级包制作与验签，以及明确要求的 TinaLinux 脚本自启检查 |
 
 原 `tinalinux-container-workflows` 已并入 `embedded-linux-sdk`。旧项目中显式调用的名称改为 `$embedded-linux-sdk`。先检查全局与项目内安装位置，避免保留两套可被同时触发的说明。安装脚本只管理同名链接。若旧名称的链接指向本仓库，更新后它可能失效，确认新技能可用后再单独清理旧链接。
+
+## 工程审查、发布和交付怎么选
+
+- 想知道工程哪里难维护、哪些抽象可简化、公共工具有没有绑定客户逻辑，用 `engineering-review` 做只读审查。
+- 想判断这次构建能否上线，用 `release-check` 查最终产物、验收证据和回退方案。
+- 想让客户拿到源码就能接手，用 `source-delivery` 从交付副本验证。两种材料都要交付时，分别报告结果。
+
+## 按项目选择
+
+用 `python3 scripts/install.py --list` 查看本地可用的常规和可选技能。下面是推荐组合，安装脚本一次只链接一个，不自动启用整组。
+
+| 使用范围 | 推荐技能 |
+| --- | --- |
+| 跨项目常用 | debug-verify、engineering-review、ui-design、source-delivery、release-check |
+| 使用数据库的项目 | 按项目安装 database-check，用于事务、结构迁移和备份恢复验证 |
+| 多语言 | i18n-check 检查语言切换、翻译和界面截断 |
+| 桌面与嵌入式应用 | Qt 开发用 qt-development，T113 和 T507 构建用 embedded-linux-sdk，日志用 device-log-analysis |
+| 设备通信和联调 | 串口用 serial-device-check，网络、MQTT 和 HTTP 联调用 debug-verify，需要模拟时加 simulator-integration |
+| 固件 | mcu-tools，串口排查按需加 serial-device-check |
+| 专项任务 | 有收款流程才选 vending-payment-check。通过 ADB 核查 TinaLinux 脚本自启用 embedded-linux-sdk |
+| 可选 | 制作图解用 eli5，英语训练用 azure-speech |
+
+原 embedded-qt 改用 qt-development，roc-simulator 改用 simulator-integration。device-autostart、device-upgrade-check、device-resource-check 分别并入 embedded-linux-sdk、release-check、debug-verify。
+
+原 device-network-check、device-recovery-check、mqtt-check 和 api-integration-check 已并入 debug-verify。原 ui-review 和 frontend-design-directions 改用 ui-design。原 device-performance-check 和 device-storage-check 改用 debug-verify。旧链接需按来源单独核查，安装脚本不会自动改名。协作规则由 AGENTS.md 管理。原 create-plan 和模型题组分别保存在源码仓库的 `archive/create-plan.md` 和 `archive/model-knowledge-check.md`，不参与安装。
 
 ## 安装与更新
 
@@ -68,11 +81,14 @@ python3 scripts/install.py embedded-linux-sdk \
 sh skills/embedded-linux-sdk/scripts/check-sdk.sh "${SDK_ROOT:?}"
 ```
 
-检查覆盖 SDK 入口、初始化程序、模板、Qt 示例、两块板的平台清单、镜像校验清单、T113 镜像重建与编译脚本和本机 dpctl 的命令帮助。文件摘要变化表示需要复核。检查具体差异，更新相关参考资料，在对应环境验证受影响的命令。确认兼容后从本仓库根目录刷新校验清单。
+默认全量检查（`all`）。命令末尾可加 `common` 仅检查公共入口、初始化程序及模板，或加 `t113`、`t507` 检查公共文件、所选平台文件和对应的镜像清单记录。只有 `all` 和 `t113` 要求 dpctl。单板检查不要求另一块板的平台目录，也不校验另一块板的镜像记录。全量检查还核对整份镜像清单。
+
+全量检查覆盖 SDK 入口、初始化程序、模板、Qt 示例、两块板的平台清单、镜像校验清单、T113 镜像重建与编译脚本和本机 dpctl 的命令帮助。文件摘要变化表示需要复核。检查具体差异，更新相关参考资料，在对应环境验证受影响的命令。确认兼容后从本仓库根目录刷新校验清单。
 
 ```sh
 manifest=skills/embedded-linux-sdk/scripts/sdk.sha256
-(cd "${SDK_ROOT:?}" && export LC_ALL=C && shasum -a 256 sdk scripts/init_project.py templates/app/*.tpl platforms/t113/examples/demo.pro platforms/t113/examples/main.cpp platforms/t113/examples/device-platform-release.json platforms/t507/examples/demo.pro platforms/t507/examples/main.cpp platforms/t113/platform.json platforms/t507/platform.json images/SHA256SUMS scripts/build-tina-qt-arm64-oci.sh scripts/t113-docker-build.sh platforms/t113/scripts/t113-docker-build.sh) > "$manifest.new" && mv "$manifest.new" "$manifest"
+(cd "${SDK_ROOT:?}" && export LC_ALL=C && shasum -a 256 sdk scripts/init_project.py templates/app/*.tpl platforms/t113/examples/demo.pro platforms/t113/examples/main.cpp platforms/t113/examples/device-platform-release.json platforms/t507/examples/demo.pro platforms/t507/examples/main.cpp platforms/t113/platform.json platforms/t507/platform.json images/SHA256SUMS scripts/build-tina-qt-arm64-oci.sh scripts/t113-docker-build.sh platforms/t113/scripts/t113-docker-build.sh) > "$manifest.new" && mv "$manifest.new" "$manifest" &&
+cp "$SDK_ROOT/images/SHA256SUMS" skills/embedded-linux-sdk/scripts/images.sha256
 ```
 
 离线检查无法验证镜像内容、编译结果或签名。按改动范围验证 T113 和 T507 示例、项目构建和验包，记录实际验证的版本与范围。制包保持 `GIT_SYNC=0 WRITE_USB=0`。
@@ -87,13 +103,14 @@ git archive --format=zip --prefix=skills-release/ -o "skills-$(git rev-parse --s
 
 ## 设备技能的离线联合验证
 
-在仓库根目录使用 Python 3.10 或更高版本运行。联合测试使用合成数据，对照日志与升级快照中的激活、回滚和实际运行状态。
+在仓库根目录使用 Python 3.10 或更高版本运行。
 
 ~~~sh
-for suite in tests skills/device-log-analysis/tests skills/device-upgrade-check/tests; do
-  python3 -m unittest discover -v -s "$suite" || exit 1
-done
+python3 -m unittest discover -s tests
+python3 -m unittest discover -s skills/device-log-analysis/tests
 ~~~
+
+凌飞特、商务售水机和设备平台各自在 `tests/` 维护日志规则。按各项目的 `docs/log-evidence.md` 可独立运行规则测试，无需安装 Skill。要联测通用读取器或分析本地日志，先在可信的统一仓库根目录运行 `export SKILLS_ROOT="$PWD"`，再按项目说明操作。设备平台的升级包、快照及运行进程联合验证见该项目的 `docs/testing/upgrade-check.md`。
 
 通用模拟联调流程可独立安装。此前的 `scripts/simulator.py` 已迁到 roc-simulator 项目的 `iot-client/tools/simulator/simulator.py`。虚拟设备和协议测试见该项目的 `iot-client/tools/simulator/README.md`，本仓库的测试无需启动模拟器。
 
@@ -103,9 +120,9 @@ done
 
 ## 发布和运行故障如何选技能
 
-- 发版前用 `release-check` 判断能否放行。设备安装后查版本与回滚用 `device-upgrade-check`。异常重启后查业务任务是否重复或丢失用 `device-recovery-check`。
-- 文件无法创建或重启后路径变化先查 `device-storage-check`。数据库连接、事务提交、迁移和还原查 `database-check`。
-- 目标服务无法连通先查 `device-network-check`。收到 HTTP 响应但业务结果异常查 `api-integration-check`。消息订阅和投递查 `mqtt-check`。
+- 发版前用 `release-check` 判断能否放行。安装后通过同一技能核实实际版本与回滚结果。异常重启后查业务任务是否重复或丢失用 `debug-verify`。
+- 文件无法创建或重启后路径变化先查 `debug-verify` 的存储清单。数据库连接、事务提交、迁移和还原查 `database-check`。
+- 目标服务无法连通先用 `debug-verify` 排查网络。连接成功后，根据通信方式选读同一技能里的 HTTP 接口联调或 MQTT 消息核查清单。
 - 跨项目的语言切换和缺失文案查 `i18n-check`。
 
 见[发布与运行核查验收清单](tests/release-runtime-scenarios.md)。离线测试使用合成数据，现场验收单独记录。语音技能的模拟测试另需 Python 3.11 以上及已缓存的依赖，可运行 `uv run --offline --script skills/azure-speech/tests/test_speech.py`。

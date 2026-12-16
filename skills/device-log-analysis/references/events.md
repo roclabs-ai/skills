@@ -1,21 +1,9 @@
-# 事件判读与限制
+# 通用日志证据
 
-## 时间与完整性
+先看各文件的时间范围和缺口。files 记录各时钟下可解析的最早与最晚时间，精度最多到微秒。clock_backwards 表示同文件可比时间倒退，先核对校时、轮转和拼接。结合启动行、进程编号 pid 和进程内计时 t_ms 检查重启。missing_logs 表示有缺行。
 
-商务机 FileLogger 的方括号日期在已核对版本中使用北京时间。凌飞特 AppLogger 和支付台账 ts 使用 UTC（世界协调时），串口正文里另有时分秒，取最外层日期。app-switcher 使用系统本地时间，先查设备时区。clock_backwards 表示同一文件相邻可比时间倒退，先排查校时、拼接与轮转。结合启动行、pid（进程编号）和 t_ms（进程内计时）核对重启。missing_logs、input_trace_limit 和 evdev_sync_lost 提示记录可能不完整。
+仅含 TX/RX 和界面标签、缺少十六进制字节的文本不会自动判为串口收发。通用读取器识别带十六进制字节的 TX/RX、常见 ERROR 等错误级别、内存耗尽（out_of_memory）、内核启动、重启请求、崩溃标记和延迟样本。默认 delay_ms、duration_ms 或 lag_ms 达到 200 毫秒标记 slow，可用 --slow-ms 调整。阈值只用于筛选。
 
-## 从现象找到证据
+目录及 ZIP 识别 UTF-8 的 .log、.log.1 等数字轮转日志、.txt。支持 .jsonl 及文本中以左花括号开始的单行 JSON 对象。仅将指定状态文件和 .jsonl 交给项目的 record。状态文件按项目规则处理，普通文本中的单行 JSON 和项目未识别的 .jsonl 根据 level 或 severity 的 ERROR、FATAL、CRITICAL 和 message 或 msg 中的异常标记提取通用事件。时间读取 ts、timestamp 或 time 中的日期字符串。不输出原消息，无法解析的行见 warnings。单个文本可直接指定。ZIP 仅读取一层，不解压到磁盘。跳过链接、危险路径、含空字节的文件、超过 65536 字符的行和无法识别的 JSON 记录。编码替换会提示警告。最多 512 个文件或压缩包条目、累计读取 64 MiB、50000 条事件，超限按设备或日期拆分。默认报告仍含时间、金额等业务信息，外发前人工复核。
 
-- 长按失败时，按 hold_seq 对照按下、提前松开、恢复、定时器触发和弹窗阻挡。再看 raw_seq 与 qt_seq 对应的原始输入及界面事件。提前松开无法单独证明触摸屏损坏。
-- 卡顿时，区分 ui_gap_ms 的界面循环间隔、lag_ms 的匹配延迟与 from_change_ms 的绘制等待。slow 是筛选提示，默认任一延迟字段达到 200 毫秒，可用 --slow-ms 调整。最大值可能重复上报。held_ms 是按住时长。
-- 凌飞特串口按屏幕视角检查 TX 发送与 RX 接收。结合 ui、seq、金额和完成确认检查下一单。包含 BOARD_PAY_STATUS_BEGIN 的行按付款事件归类。未见回复时检查帧日志开关、时间范围和缺行。
-- POS 刷卡按 txRef、台账 id、sequence 和金额对照 SALE、ACK（主板应答）、出水完成和打印。金额保留原值，按 decimalDigits 确认小数位。台账 pending_board_ack 表示待确认，board_ack 表示主板已应答，operator_required 表示需人工处理。出现 COMPLETION_UNKNOWN 或序号不符时先查交易流水，避免重复扣款。打印结果 printed 与实际出票分开核实。
-- 升级提示、切换记录、activation_state.json 状态、active_version 指针和运行中程序分开报告。用 tx_id 对照确认、回滚与回滚失败。要证明实际运行版本，还需进程或应用启动证据。
-
-## 输入边界
-
-目录及 ZIP 识别 UTF-8 的 .log、.log.1 等数字轮转日志、.txt、.jsonl 和上述两个状态文件。单个文本可直接指定。ZIP 仅读取一层，不解压到磁盘。跳过链接、危险路径、含空字节的文件、超过 65536 字符的行和无法识别的 JSON 记录。编码替换会提示警告。最多 512 个文件或压缩包条目、累计读取 64 MiB、50000 条事件，超限按设备或日期拆分。默认报告仍含时间、金额等业务信息，外发前人工复核。
-
-files 中各时钟下的两个时间分别是该文件最早和最晚可解析的时间，精度最多保留到微秒。检查投诉时段是否在范围内，再查缺行和截断。范围内也可能有空档。no_ledger_result 表示本次输入有待确认记录，同一台账 id 未见 board_ack 或 operator_required。它不能证明主板未回应，先查轮转文件、截断警告和交易系统。
-
-凌飞特 WATER_COMPLETE_HANDLED 表示应用处理了主板完成记录。对照 seq、paid、water 与小票 boardRecord 的 sequence、paidAmount、waterValue 原值。短序号会复用，不能单独作为交易标识。核查单笔时可结合 vending-payment-check。
+项目可在自己的测试中继承 Profile，传给 main。topics 映射已知标签，classify 处理文本，record 读取结构化记录，enrich 只添加允许输出的字段，finish 汇总跨行证据。只使用已核对的项目代码，不从输入目录加载脚本。

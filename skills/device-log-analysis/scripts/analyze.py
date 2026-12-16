@@ -1,4 +1,4 @@
-"""Extract allowlisted evidence from local device logs without extracting archives."""
+"""Extract allowlisted evidence from local application and device logs without extracting archives."""
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -15,17 +15,6 @@ MAX_BYTES = 64 * 1024 * 1024
 MAX_FILES = 512
 MAX_EVENTS = 50000
 STAMP = re.compile(r'^\[?(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)?)(?=$|[\s\]])')
-TAGS = {
-    'touch': 'home_hold_pressed home_hold_released_before_timeout home_hold_resumed home_hold_timer_fired home_hold_cancelled home_hold_released home_hold_blocked_by_dialog input_field_painted qt_gesture_end qt_touch_without_mouse debug_wifi_painted evdev_sync_lost input_trace_limit',
-    'payment': 'POS_SALE_REQUEST POS_SALE_DENIED POS_SALE_OFFLINE POS_VEND_FAULT POS_SALE_SUCCEEDED POS_PAYMENT_ACK_WAIT_UI07 POS_PAYMENT_ACK_MATCHED POS_PAYMENT_ACK_SEQUENCE_MISMATCH POS_PAYMENT_ACK_REJECTED POS_SALE_COMPLETION_UNKNOWN POS_LEDGER_PENDING POS_LEDGER_RESOLVED POS_LEDGER_UNRESOLVED POS_LEDGER_OPERATOR_REQUIRED POS_LEDGER_WRITE_FAILED POS_SALE_CANCELLED WATER_COMPLETE_HANDLED BOARD_PAY_STATUS_BEGIN',
-    'print': 'PRINT_PROVIDER_RESULT PRINT_PROVIDER_BLOCKS_SALE LOCAL_PRINTER_PROBE_FAILED',
-    'update': 'confirmed already_active stale_pending_rollback_repaired rollback_stop_failed hook',
-}
-TOPIC = {tag: topic for topic, tags in TAGS.items() for tag in tags.split()}
-UI = 'idle pay-method pay pos-pay pos-pay-ack water-complete water-complete-ack startup-params-request params param-save param-save-ack calibration'.split()
-FIELDS = 'pid t_ms hold_seq held_ms raw_seq qt_seq seq sequence amount paid inserted water type decimalDigits dec btn button ok omitted'.split()
-DELAYS = 'ui_gap_ms ui_max_gap_ms ui_since_tick_ms from_change_ms delay_ms duration_ms lag_ms'.split()
-NUMBER = re.compile(r'\b(' + '|'.join(FIELDS + DELAYS) + r')(?:=| +)(-?\d{1,12})(?![\w.])')
 VERSION = re.compile(r'\b(version|old_version|new_version)\s*(?:=|:)\s*"?(\d{1,5}(?:\.\d{1,5}){1,3})(?![\w.-])')
 
 
@@ -47,33 +36,81 @@ def timestamp(line, offset):
         return 'unknown', ''
 
 
-def classify(line):
+class Profile:
+    """Override only in trusted project tests. Input files never select code."""
+    topics = {}
+    fields = ()
+    delays = ()
+    state_file = None
+    version_file = None
+    version_kind = ("system", "version")
+    identifiers = ("id", "requestId", "deviceId")
+
+    def classify(self, line):
+        return None
+
+    def record(self, name, obj, alias, fields):
+        return None, ''
+
+    def enrich(self, line, fields):
+        pass
+
+    def finish(self, events):
+        pass
+
+
+def error_marker(message):
+    if re.search(r'\b(?:out of memory|oom[-_ ]killer|java\.lang\.OutOfMemoryError|MemoryError)\b', message, re.I):
+        return 'system', 'out_of_memory'
+    if re.search(r'\b(?:kernel panic|segfault|segmentation fault|application crashed|fatal exception)\b', message, re.I):
+        return 'system', 'crash_marker'
+    return None
+
+
+def structured_event(obj, fields, alias, keys, identifiers):
+    # Never run free-form messages through the numeric or identifier extractors.
+    message = obj.get('message', obj.get('msg', ''))
+    kind = error_marker(message) if isinstance(message, str) else None
+    level = obj.get('level', obj.get('severity'))
+    if not kind and isinstance(level, str) and level.upper() in ('ERROR', 'FATAL', 'CRITICAL'):
+        kind = 'application', 'error'
+    if not kind:
+        return None
+    for key in keys:
+        value = obj.get(key)
+        if type(value) is int and abs(value) < 10**12:
+            fields[key] = value
+    for key in identifiers:
+        value = obj.get(key)
+        if isinstance(value, str) and 0 < len(value) <= 128:
+            fields[key] = alias(value)
+    return kind
+
+
+def classify(line, profile):
     for tag in re.finditer(r'\[([A-Z_0-9]+)\]|\bevent=([\w-]+)', line):
         key = tag[1] or tag[2]
-        if key in TOPIC:
-            return TOPIC[key], key
-    for marker, key in [('health check failed and rolled back:', 'rolled_back'),
-                        ('health check failed and rollback failed:', 'rollback_failed'),
-                        ('confirmed pending activation:', 'confirmed'),
-                        ('confirmed:', 'confirmed'),
-                        ('[DevicePlatform] update prompt', 'prompt'),
-                        ('[DevicePlatform] maintenance started', 'maintenance'),
-                        ('[DevicePlatform] showing update complete notice', 'notice')]:
-        if marker in line and re.search(r'(?<!\w)' + re.escape(marker), line):
-            return 'update', key
-    direction = re.search(r'\b(TX|RX)\s+(?=[A-Fa-f0-9]{2}\b|ui=)', line)
-    if direction:
-        return 'serial', direction[1]
-    if '[性能]' in line or re.search(r'\b(?:ui_gap_ms|lag_ms|ui_max_gap_ms)=', line):
-        return 'performance', 'sample'
+        if key in profile.topics:
+            return profile.topics[key], key
     if re.search(r'未记录\s*\d+\s*条日志', line):
         return 'system', 'missing_logs'
     if 'Linux version ' in line:
         return 'system', 'kernel_start'
     if 'reboot: Restarting system' in line:
         return 'system', 'restart_requested'
-    if 'Kernel panic' in line or 'segfault' in line:
-        return 'system', 'crash_marker'
+    failure = error_marker(line)
+    if failure:
+        return failure
+    match = profile.classify(line)
+    if match:
+        return match
+    direction = re.search(r'\b(TX|RX)\s+(?=[A-Fa-f0-9]{2}\b)', line)
+    if direction:
+        return 'serial', direction[1]
+    if re.search(r'(?:^|\s|\[)(?:ERROR|FATAL|CRITICAL)(?:\]|:|\s|$)', line):
+        return 'application', 'error'
+    if re.search(r'\b(?:duration_ms|delay_ms|lag_ms)=', line):
+        return 'performance', 'sample'
     return None
 
 
@@ -114,7 +151,12 @@ def sources(root, skipped):
             yield path.name, str(path), path.stat().st_size, lambda: path.open("rb")
 
 
-def analyze(args):
+def analyze(args, profile):
+    delays = ['delay_ms', 'duration_ms', 'lag_ms', *profile.delays]
+    keys = ['pid', 't_ms', *profile.fields, *delays]
+    number = re.compile(r'\b(' + '|'.join(map(re.escape, keys)) + r')(?:=| +)(-?\d{1,12})(?![\w.])')
+    identifier = re.compile(r'\b(' + '|'.join(map(re.escape, profile.identifiers))
+                            + r')(?:=| +)"?([^"\s,]{1,128})(?="|\s|,|$)')
     skipped = Counter()
     events, files, aliases = [], {}, {}
     remaining = MAX_BYTES
@@ -125,7 +167,7 @@ def analyze(args):
     for index, (name, path, size, opener) in enumerate(sources(args.input, skipped), 1):
         if index > MAX_FILES:
             raise ValueError
-        if name not in ('activation_state.json', 'active_version') and not re.search(
+        if name not in (profile.state_file, profile.version_file) and not re.search(
                 r'\.(?:log(?:\.[\d_-]+)?|txt|jsonl)$', name, re.I) and (args.input.is_dir() or args.input.suffix.lower() == '.zip'):
             skipped['unsupported'] += 1
             continue
@@ -147,7 +189,7 @@ def analyze(args):
         if '\ufffd' in content:
             skipped['encoding_warning'] += 1
         last = {}
-        lines = [content] if name == 'activation_state.json' else io.StringIO(content)
+        lines = [content] if name == profile.state_file else io.StringIO(content)
         for num, line in enumerate(lines, 1):
             if len(line) > 65536:
                 skipped['long_line'] += 1
@@ -155,12 +197,13 @@ def analyze(args):
             fields = {}
             raw = ''
             stamp = line
-            if name == 'active_version':
+            if name == profile.version_file:
                 if not line.strip():
                     continue
                 line = 'version=' + line.strip()
-                kind = ('update', 'active_version')
-            elif name == 'activation_state.json' or name.lower().endswith('.jsonl'):
+                kind = profile.version_kind
+            elif (name == profile.state_file or name.lower().endswith('.jsonl')
+                  or line.lstrip().startswith('{')):
                 if not line.strip():
                     continue
                 try:
@@ -171,29 +214,26 @@ def analyze(args):
                 if not isinstance(obj, dict):
                     skipped['unknown_json'] += 1
                     continue
-                stamp = str(obj.get('ts', ''))
-                status = obj.get('status')
-                if name == 'activation_state.json' and status in ('pending', 'confirmed', 'rollback', 'failed'):
-                    kind = ('update', 'state_' + status)
-                    line = ' '.join(k + '=' + str(obj.get(k, '')) for k in ('old_version', 'new_version'))
-                    if isinstance(obj.get('tx_id'), str) and obj['tx_id']:
-                        fields['tx_id'] = alias(obj['tx_id'])
-                elif status in ('pending_board_ack', 'board_ack', 'operator_required') and isinstance(obj.get('id'), str) and obj['id']:
-                    kind = ('payment', 'ledger_' + status)
-                    fields['id'] = alias(obj['id'])
-                    if isinstance(obj.get('txRef'), str) and obj['txRef']:
-                        fields['txRef'] = alias(obj['txRef'])
-                    line = ' '.join(k + '=' + str(obj[k]) for k in FIELDS if type(obj.get(k)) is int)
-                else:
+                stamp = str(obj.get('ts', obj.get('timestamp', obj.get('time', ''))))
+                # Project parsers historically receive only state files and JSONL.
+                kind, line = None, ''
+                if name == profile.state_file or name.lower().endswith('.jsonl'):
+                    kind, line = profile.record(name, obj, alias, fields)
+                if not kind and name != profile.state_file:
+                    kind = structured_event(obj, fields, alias, keys, profile.identifiers)
+                    line = ''
+                if not kind:
                     skipped['unknown_json'] += 1
-                    continue
+                    # Keep the timestamp for clock checks, never the unknown payload.
+                    fields.clear()
+                    line = ''
             else:
                 line = re.split(r'\b(?:errorMessage|reason|command)(?:=|\s)', line, maxsplit=1)[0]
                 raw = line
                 # Ignore quoted free text, retaining only numeric versions.
                 line = re.sub(r'(\bversion\s*=\s*)"(\d+(?:\.\d+){1,3})"', r'\1\2', line)
                 line = re.sub(r'"(?:[^"\\]|\\.)*(?:"|$)', '""', line)
-                kind = classify(line)
+                kind = classify(line, profile)
             clock, time = timestamp(stamp, args.utc_offset)
             backwards = time and time < last.get(clock, '')
             if time:
@@ -204,26 +244,17 @@ def analyze(args):
             if not kind and not backwards:
                 continue
             topic, event = kind or ('system', 'clock_backwards')
-            fields.update({k: int(v) for k, v in NUMBER.findall(line)})
-            if topic == 'update':
-                fields.update(VERSION.findall(line))
-                confirmed = re.search(r'\bconfirmed(?: pending activation)?:\s*(\d{1,5}(?:\.\d{1,5}){1,3})(?=\s|$)', line)
-                if confirmed:
-                    fields['version'] = confirmed[1]
+            fields.update({k: int(v) for k, v in number.findall(line)})
+            fields.update(VERSION.findall(line))
+            profile.enrich(line, fields)
             if event == 'missing_logs':
                 fields['omitted'] = int(re.search(r'未记录\s*(\d+)', line)[1][:12])
-            for key, value in re.findall(r'\b(id|tx_id|txRef|requestId|deviceId)(?:=| +)"?([^"\s,]{1,128})(?="|\s|,|$)', raw):
+            for key, value in identifier.findall(raw):
                 fields[key] = alias(value)
-            ui = re.search(r'\bui=([\w-]+)', line)
-            if ui and ui[1] in UI:
-                fields['ui'] = ui[1]
-            printed = re.search(r'\bprinted(?:=| +)(true|false)\b', line)
-            if printed:
-                fields['printed'] = printed[1] == 'true'
             flags = []
             if backwards:
                 flags.append('clock_backwards')
-            if any(fields.get(k, -1) >= args.slow_ms for k in DELAYS):
+            if any(fields.get(k, -1) >= args.slow_ms for k in delays):
                 flags.append('slow')
             events.append(dict(source=source, line=num, clock=clock, time=time,
                                topic=topic, event=event, fields=fields, flags=flags))
@@ -233,18 +264,13 @@ def analyze(args):
         raise ValueError
     events.sort(key=lambda e: (0, '', e['time']) if e['clock'] == 'utc'
                 else (1, e['source'], e['time']) if e['clock'] == 'local' else (2, e['source'], ''))
-    # Do not assume that rotated ledger files are in chronological order.
-    results = {e['fields']['id'] for e in events
-               if e['event'] in ('ledger_board_ack', 'ledger_operator_required')}
-    for entry in events:
-        if entry['event'] == 'ledger_pending_board_ack' and entry['fields']['id'] not in results:
-            entry['flags'].append('no_ledger_result')
+    profile.finish(events)
     return dict(files=files, warnings=skipped, slow_ms=args.slow_ms, utc_offset=args.utc_offset,
                 counts=Counter(e['event'] for e in events),
                 flags=Counter(f for e in events for f in e['flags']), events=events)
 
 
-def main():
+def main(profile=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path)
     parser.add_argument('--show-paths', action='store_true')
@@ -258,7 +284,7 @@ def main():
     if args.limit < 0 or args.slow_ms <= 0:
         parser.error('invalid limit or threshold')
     try:
-        report = analyze(args)
+        report = analyze(args, profile or Profile())
         report["total"] = len(report["events"])
         if args.output:
             with args.output.open('x', encoding='utf8') as out:

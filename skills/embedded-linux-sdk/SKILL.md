@@ -1,11 +1,15 @@
 ---
 name: embedded-linux-sdk
-description: 为 T113（Tina Linux / TinaLinux）或 T507（Longan / Buildroot）选择和验证嵌入式 Linux 开发环境。用于初始化 C、C++、Python、Shell、Qt 工程或开发说明、Qt 交叉编译、排查 Docker、OrbStack 或 Apple Container 中的交叉工具链与 tina-qt、t507-qt 镜像问题，以及用全局 dpctl 整理、签名和检查 T113 升级包。可检查完整固件构建的前置条件。普通桌面 Qt 和无关容器任务无需使用。
+description: 为 T113（Tina Linux / TinaLinux）或 T507（Longan / Buildroot）选择和验证嵌入式 Linux 开发环境。用于初始化 C、C++、Python、Shell、Qt 工程或开发说明、Qt 交叉编译、排查 Docker、OrbStack 或 Apple Container 中的交叉工具链与 tina-qt、t507-qt 镜像问题，以及用全局 dpctl 整理、签名和检查 T113 升级包。可检查完整固件构建的前置条件。仅在明确要求时检查或调整经 ADB 连接的 TinaLinux 脚本自启。普通桌面 Qt 和无关容器任务无需使用。
 ---
 
 # 嵌入式 Linux 开发环境
 
 先确定要为哪块板做什么。保留当前应用的构建入口、依赖、版本和发布约定。只读分析时只看配置、代码和已有产物。`--probe` 会运行容器并编译探测程序，`verify` 会实际构建示例。
+
+## 开机自启单独处理
+
+仅在明确要求检查、设置、切换、恢复或禁用 TinaLinux 开机自启时读[启动检查](references/tinalinux-autostart.md)。此项仅适用于 ADB 连接和启动脚本。只查现状时不改配置，不要求先安装 SDK。普通构建、部署或升级不触发自启变更。未授权重启时保留开机验证待测。
 
 ## 定位应用和 SDK
 
@@ -38,7 +42,7 @@ C/C++ 在匹配目标的平台环境运行 `make -n` 核对工具链，再执行
 
 ## 离线检查技能与 SDK 的兼容性
 
-更新 SDK、dpctl 或发布技能时，在本技能目录运行 `sh scripts/check-sdk.sh "${SDK_ROOT:?}"`。脚本读取同目录的 `sdk.sha256`，核对 SDK 文件和已安装的 dpctl 命令帮助。校验失败时先复核变动。通过只说明文件与记录一致且命令入口可用，实际编译仍需单独验证。
+更新 SDK、dpctl 或发布技能时，在本技能目录运行 `sh scripts/check-sdk.sh "${SDK_ROOT:?}"`。默认检查全部。第二个参数可选 `common`、`t113`、`t507` 或 `all`。平台检查包含公共文件，只有 T113 和全量检查需要 dpctl。用同目录的 `sdk.sha256` 核对文件，并按 `images.sha256` 只比对目标板的镜像清单记录。全量检查还校验整份清单。校验失败时先复核变动。通过只说明文件与记录一致且命令入口可用，实际编译仍需单独验证。
 
 ## 核对结果
 
