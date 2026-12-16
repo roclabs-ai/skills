@@ -81,10 +81,19 @@ class DistributionTest(unittest.TestCase):
             self.assertNotEqual(subprocess.run(cmd + [str(broken.parent)], capture_output=True).returncode, 0)
             self.assertEqual(broken.resolve(), (broken.parent / "missing").resolve())
 
+    def test_catalog_matches_installable_skills(self):
+        entries = (ROOT / "skills").glob("*/SKILL.md")
+        names = sorted(entry.parent.name for entry in entries)
+        catalog = re.findall(r"^\| \[([^]]+)\]\(skills/([^/]+)/SKILL\.md\)",
+                             (ROOT / "README.md").read_text(), re.MULTILINE)
+        self.assertEqual(sorted(catalog), [(name, name) for name in names])
+
     def test_references(self):
         for entry in (ROOT / "skills").glob("*/SKILL.md"):
             self.assertIn(f"name: {entry.parent.name}\n", entry.read_text())
             for doc in entry.parent.rglob("*.md"):
                 for link in re.findall(r'\]\(([^)#]+\.md)\)', doc.read_text()):
                     if "://" not in link:
-                        self.assertTrue((doc.parent / link).is_file(), link)
+                        target = (doc.parent / link).resolve()
+                        self.assertIn(entry.parent.resolve(), target.parents, (doc, link))
+                        self.assertTrue(target.is_file(), (doc, link))

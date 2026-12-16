@@ -4,9 +4,28 @@
 
 | 技能 | 用途 |
 | --- | --- |
+| [create-plan](skills/create-plan/SKILL.md) | 编写可执行的 Markdown 任务清单，按验收结果更新进度。 |
+| [debug-verify](skills/debug-verify/SKILL.md) | 从故障复现到修复复验，检查同类问题。 |
+| [engineering-review](skills/engineering-review/SKILL.md) | 只读审查整个工程的架构、可维护性和测试，按影响排序。 |
+| [frontend-design-directions](skills/frontend-design-directions/SKILL.md) | 为新页面提供多套可独立预览的响应式设计方案。 |
+| [ui-review](skills/ui-review/SKILL.md) | 核查现有界面的显示、交互与尺寸适配，按授权优化并复验。 |
+| [agents](skills/agents/SKILL.md) | 按需检查项目协作约定、方案依据和表达方式。 |
+| [eli5](skills/eli5/SKILL.md) | 用大图和少量文字制作面向初学者的 HTML 图解。 |
+| [model-knowledge-check](skills/model-knowledge-check/SKILL.md) | 按固定题目记录模型离线回答与不确定项，不能据此认证型号或知识截止日期。 |
 | [azure-speech](skills/azure-speech/SKILL.md) | 英语示范朗读、录音转写、跟读评分与音素纠错。见[配置与费用](skills/azure-speech/references/operations.md) |
 | [source-delivery](skills/source-delivery/SKILL.md) | 筛选客户交付源码、核查依赖与敏感信息，从交付副本验证构建并整理接管说明。 |
+| [release-check](skills/release-check/SKILL.md) | 发布前比对实际基线、候选产物、兼容条件和可执行的回退方案。 |
+| [database-check](skills/database-check/SKILL.md) | 核查数据库实例、事务、结构迁移、数据一致性和备份恢复。 |
+| [api-integration-check](skills/api-integration-check/SKILL.md) | 追踪 HTTP 请求、响应、异步结果、超时重试与重复执行。 |
+| [i18n-check](skills/i18n-check/SKILL.md) | 验收多语言资源、切换、回退、动态内容与界面截断。 |
+| [device-storage-check](skills/device-storage-check/SKILL.md) | 定位设备卷空间、文件节点、只读挂载、日志增长与落盘问题。 |
+| [device-recovery-check](skills/device-recovery-check/SKILL.md) | 重建断电或崩溃前后的任务状态，核对重复、遗漏和后续可用性。 |
 | [risense](skills/risense/SKILL.md) | 日森官网与后台的双语内容追踪、媒体核查、环境对比和发布前验收。命令、环境配置和测试由官网项目维护。 |
+| [embedded-qt](skills/embedded-qt/SKILL.md) | 开发嵌入式 Widgets、QML 页面，追踪触摸、界面阻塞和跨线程状态。 |
+| [serial-device-check](skills/serial-device-check/SKILL.md) | 核对串口、RS232、RS485 与 Modbus RTU 的原始帧、回应和恢复。 |
+| [mqtt-check](skills/mqtt-check/SKILL.md) | 追踪 MQTT 订阅、投递、业务回执、离线队列和重连补发。 |
+| [device-performance-check](skills/device-performance-check/SKILL.md) | 对照启动与操作耗时、CPU、内存和长期运行趋势，验证优化效果。 |
+| [device-network-check](skills/device-network-check/SKILL.md) | 分层定位 Wi-Fi、以太网、地址获取、路由、解析及断线恢复问题。 |
 | [roc-simulator](skills/roc-simulator/SKILL.md) | 选择项目已有模拟器，组织本机隔离联调、故障复现与恢复验证。专用脚本和协议测试随模拟器项目维护。 |
 | [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线排查商务机触摸与界面延迟、凌飞特收款与打印、平台升级异常。见[证据判读](skills/device-log-analysis/references/events.md) |
 | [device-upgrade-check](skills/device-upgrade-check/SKILL.md) | 对照应用包、安装回执、激活状态与运行进程，核查升级是否生效。见[验收清单](skills/device-upgrade-check/tests/验收清单.md) |
@@ -80,3 +99,14 @@ done
 通用模拟联调流程可独立安装。此前的 `scripts/simulator.py` 已迁到 roc-simulator 项目的 `iot-client/tools/simulator/simulator.py`。虚拟设备和协议测试见该项目的 `iot-client/tools/simulator/README.md`，本仓库的测试无需启动模拟器。
 
 收款核查只提供通用流程。具体字段、离线复测步骤和现场验收清单见对应项目的 `docs/payment.md`。项目的自动化测试在各自的 `tests/` 中运行，无需安装此 Skill。
+
+设备技能的[离线场景与实机验收清单](tests/device-skill-scenarios.md)用于核对技能选择和判断依据。项目的协议、设备配置和自动化测试由各自工程维护。
+
+## 发布和运行故障如何选技能
+
+- 发版前用 `release-check` 判断能否放行。设备安装后查版本与回滚用 `device-upgrade-check`。异常重启后查业务任务是否重复或丢失用 `device-recovery-check`。
+- 文件无法创建或重启后路径变化先查 `device-storage-check`。数据库连接、事务提交、迁移和还原查 `database-check`。
+- 目标服务无法连通先查 `device-network-check`。收到 HTTP 响应但业务结果异常查 `api-integration-check`。消息订阅和投递查 `mqtt-check`。
+- 跨项目的语言切换和缺失文案查 `i18n-check`。日森网站内容追踪使用 `risense` 的项目入口。
+
+见[发布与运行核查验收清单](tests/release-runtime-scenarios.md)。离线测试使用合成数据，现场验收单独记录。语音技能的模拟测试另需 Python 3.11 以上及已缓存的依赖，可运行 `uv run --offline --script skills/azure-speech/tests/test_speech.py`。
