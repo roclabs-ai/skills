@@ -20,7 +20,6 @@
 | [i18n-check](skills/i18n-check/SKILL.md) | 验收多语言资源、切换、回退、动态内容与界面截断。 |
 | [device-storage-check](skills/device-storage-check/SKILL.md) | 定位设备卷空间、文件节点、只读挂载、日志增长与落盘问题。 |
 | [device-recovery-check](skills/device-recovery-check/SKILL.md) | 重建断电或崩溃前后的任务状态，核对重复、遗漏和后续可用性。 |
-| [risense](skills/risense/SKILL.md) | 日森官网与后台的双语内容追踪、媒体核查、环境对比和发布前验收。命令、环境配置和测试由官网项目维护。 |
 | [embedded-qt](skills/embedded-qt/SKILL.md) | 开发嵌入式 Widgets、QML 页面，追踪触摸、界面阻塞和跨线程状态。 |
 | [serial-device-check](skills/serial-device-check/SKILL.md) | 核对串口、RS232、RS485 与 Modbus RTU 的原始帧、回应和恢复。 |
 | [mqtt-check](skills/mqtt-check/SKILL.md) | 追踪 MQTT 订阅、投递、业务回执、离线队列和重连补发。 |
@@ -107,6 +106,6 @@ done
 - 发版前用 `release-check` 判断能否放行。设备安装后查版本与回滚用 `device-upgrade-check`。异常重启后查业务任务是否重复或丢失用 `device-recovery-check`。
 - 文件无法创建或重启后路径变化先查 `device-storage-check`。数据库连接、事务提交、迁移和还原查 `database-check`。
 - 目标服务无法连通先查 `device-network-check`。收到 HTTP 响应但业务结果异常查 `api-integration-check`。消息订阅和投递查 `mqtt-check`。
-- 跨项目的语言切换和缺失文案查 `i18n-check`。日森网站内容追踪使用 `risense` 的项目入口。
+- 跨项目的语言切换和缺失文案查 `i18n-check`。
 
 见[发布与运行核查验收清单](tests/release-runtime-scenarios.md)。离线测试使用合成数据，现场验收单独记录。语音技能的模拟测试另需 Python 3.11 以上及已缓存的依赖，可运行 `uv run --offline --script skills/azure-speech/tests/test_speech.py`。
