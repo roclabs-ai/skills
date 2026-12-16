@@ -4,6 +4,7 @@
 
 | 技能 | 用途 |
 | --- | --- |
+| [azure-speech](skills/azure-speech/SKILL.md) | 英语示范朗读、录音转写、跟读评分与音素纠错。见[配置与费用](skills/azure-speech/references/operations.md) |
 | [roc-simulator](skills/roc-simulator/SKILL.md) | 使用 Go 设备模拟器联调售水主板、收款器和 IoT 设备，解析报文并复测故障恢复。见[隔离运行与验收](skills/roc-simulator/references/operations.md) |
 | [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线排查商务机触摸与界面延迟、凌飞特收款与打印、平台升级异常。见[证据判读](skills/device-log-analysis/references/events.md) |
 | [device-upgrade-check](skills/device-upgrade-check/SKILL.md) | 对照应用包、安装回执、激活状态与运行进程，核查升级是否生效。见[验收清单](skills/device-upgrade-check/tests/验收清单.md) |
