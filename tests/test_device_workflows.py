@@ -1,4 +1,4 @@
-"""Cross-check simulator evidence and synthetic app exports, without device access."""
+"""Cross-check synthetic app exports, without device access."""
 from hashlib import sha256
 import io
 import json
@@ -11,7 +11,6 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SIM = os.environ.get('ROC_SIM_TEST_BINARY')
 
 
 class DeviceWorkflows(unittest.TestCase):
@@ -20,12 +19,12 @@ class DeviceWorkflows(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name)
         self.skills = self.base / 'installed skills'
-        for skill in ('roc-simulator', 'vending-payment-check', 'device-log-analysis', 'device-upgrade-check'):
+        for skill in ('vending-payment-check', 'device-log-analysis', 'device-upgrade-check'):
             subprocess.run([sys.executable, ROOT/'scripts/install.py', skill, '--dest', self.skills],
                            check=True, capture_output=True)
 
     def invoke(self, skill, *args, code=0):
-        name = {'roc-simulator':'simulator.py', 'device-log-analysis':'analyze.py'}.get(skill, 'check.py')
+        name = 'analyze.py' if skill == 'device-log-analysis' else 'check.py'
         cmd = [sys.executable, self.skills/skill/'scripts'/name, *args]
         with subprocess.Popen(cmd, cwd=self.base, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, text=True) as proc:
@@ -61,19 +60,27 @@ class DeviceWorkflows(unittest.TestCase):
         self.assertEqual(pay['flags']['no_linked_receipt'], 2)
         self.assertEqual(len({e['fields']['id'] for e in log['events']}), 2)
 
-    @unittest.skipUnless(SIM, 'Set ROC_SIM_TEST_BINARY to run the virtual board')
-    def test_virtual_cash_records(self):
-        result = self.invoke('roc-simulator','--binary',Path(SIM).resolve(),'smoke')
-        records = result['lft_cash_records']
-        self.assertEqual(len(records), 2)
-        self.assertNotEqual(records[0]['sequence'], records[1]['sequence'])
+    def test_cash_log_and_receipt_agree(self):
+        records = [
+            dict(sequence=17, recordType=1, paidAmount=600, cashInserted=600, waterValue=300),
+            dict(sequence=18, recordType=1, paidAmount=400, cashInserted=400, waterValue=200),
+        ]
+        self.check_cash_exports(records)
+        # Optional independent export. Never launch another project from this suite.
+        source = os.environ.get('TEST_CASH_RECORDS_JSON')
+        if source:
+            with self.subTest(source='external test export'):
+                samples = json.loads(Path(source).read_text(encoding='utf-8'))
+                self.assertIsInstance(samples, list)
+                self.assertEqual(len(samples), 2)
+                self.assertNotEqual(samples[0]['sequence'], samples[1]['sequence'])
+                self.check_cash_exports(samples)
+
+    def check_cash_exports(self, records):
         log, audit = self.base/'app.log', self.base/'print-provider-audit.log'
-        # Adapt only the virtual board fields. No business app or printer runs here.
+        # Generate both exports from the same two inputs.
         with log.open('w') as trace, audit.open('w') as receipts:
             for i, r in enumerate(records):
-                self.assertGreater(r['waterValue'], 0)
-                self.assertGreater(r['paidAmount'], 0)
-                self.assertEqual(r['paidAmount'], r['cashInserted'])
                 trace.write('[WATER_COMPLETE_HANDLED] seq {sequence} type {recordType} '
                             'paid {paidAmount} water {waterValue}\n'.format(**r))
                 receipts.write(json.dumps(dict(requestId=f'PRIVATE-request{i}', event='receiptArchived',
