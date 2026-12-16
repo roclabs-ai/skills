@@ -1,0 +1,4 @@
+interface:
+  display_name: "嵌入式 Linux 开发环境"
+  short_description: "为 T113 和 T507 选择编译环境、构建 Qt 应用，核对目标程序和 T113 升级包"
+  default_prompt: "使用 $embedded-linux-sdk 识别当前项目的目标板，检查编译环境并说明适用的构建命令。"

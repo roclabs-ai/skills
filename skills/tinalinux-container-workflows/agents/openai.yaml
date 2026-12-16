@@ -1,4 +1,0 @@
-interface:
-  display_name: "TinaLinux Container Workflows"
-  short_description: "Operate the TinaLinux T113 cross-build environment with Docker or Apple Container"
-  default_prompt: "Use $tinalinux-container-workflows to inspect or run the TinaLinux container workflow for this project."
