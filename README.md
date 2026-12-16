@@ -5,6 +5,7 @@
 | 技能 | 用途 |
 | --- | --- |
 | [azure-speech](skills/azure-speech/SKILL.md) | 英语示范朗读、录音转写、跟读评分与音素纠错。见[配置与费用](skills/azure-speech/references/operations.md) |
+| [risense](skills/risense/SKILL.md) | 日森官网与后台的双语内容追踪、媒体核查、环境对比和发布前验收。命令、环境配置和测试由官网项目维护。 |
 | [roc-simulator](skills/roc-simulator/SKILL.md) | 选择项目已有模拟器，组织本机隔离联调、故障复现与恢复验证。专用脚本和协议测试随模拟器项目维护。 |
 | [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线排查商务机触摸与界面延迟、凌飞特收款与打印、平台升级异常。见[证据判读](skills/device-log-analysis/references/events.md) |
 | [device-upgrade-check](skills/device-upgrade-check/SKILL.md) | 对照应用包、安装回执、激活状态与运行进程，核查升级是否生效。见[验收清单](skills/device-upgrade-check/tests/验收清单.md) |
