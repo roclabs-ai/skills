@@ -1,0 +1,17 @@
+{
+  "started": null,
+  "finished": null,
+  "identity_before": null,
+  "identity_after": null,
+  "current_target": null,
+  "dev_config_status": null,
+  "ready": null,
+  "pid": null,
+  "start_ticks": null,
+  "process_state": null,
+  "exe": null,
+  "exe_sha256": null,
+  "pid_after": null,
+  "start_ticks_after": null,
+  "cancelled_manifest_sha256": null
+}

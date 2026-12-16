@@ -4,6 +4,10 @@
 
 | 技能 | 用途 |
 | --- | --- |
+| [roc-simulator](skills/roc-simulator/SKILL.md) | 使用 Go 设备模拟器联调售水主板、收款器和 IoT 设备，解析报文并复测故障恢复。见[隔离运行与验收](skills/roc-simulator/references/operations.md) |
+| [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线排查商务机触摸与界面延迟、凌飞特收款与打印、平台升级异常。见[证据判读](skills/device-log-analysis/references/events.md) |
+| [device-upgrade-check](skills/device-upgrade-check/SKILL.md) | 对照应用包、安装回执、激活状态与运行进程，核查升级是否生效。见[验收清单](skills/device-upgrade-check/tests/验收清单.md) |
+| [vending-payment-check](skills/vending-payment-check/SKILL.md) | 凌飞特收款、出水及小票核查，小神龙收款和洗车订单核查。见[验收清单](skills/vending-payment-check/tests/验收清单.md) |
 | [embedded-linux-sdk](skills/embedded-linux-sdk/SKILL.md) | T113 和 T507 的 Qt 交叉编译、容器诊断、T113 升级包制作与验签 |
 | [device-autostart](skills/device-autostart/SKILL.md) | 通过 ADB 部署应用并修改 TinaLinux 开机自启。只在需要变更设备时使用 |
 
@@ -58,3 +62,23 @@ git archive --format=zip --prefix=skills-release/ -o "skills-$(git rev-parse --s
 ```
 
 运行 `python3 -m unittest discover -s tests` 可在临时目录验证安装、重复执行、覆盖保护和链接迁移，检查技能文档的相对链接，并用模拟环境验证单独复制技能后能检查 SDK 文件、识别文件变化。
+
+## 四个设备技能的离线联合验证
+
+使用 Python 3.10 以上版本。将 ROC_SIM_TEST_BINARY 设为可信的本机 iot-client 可执行文件绝对路径。需要从源码构建时，先在模拟器的 iot-client 目录使用本地依赖缓存运行下列命令。回到本仓库根目录后运行测试。
+
+~~~sh
+export ROC_SIM_TEST_BINARY="$(mktemp -d)/iot-client"
+GOPROXY=off GOWORK=off go build -mod=readonly -o "$ROC_SIM_TEST_BINARY" ./cmd/iot-client
+~~~
+
+~~~sh
+test -x "$ROC_SIM_TEST_BINARY" || exit 1
+for suite in tests skills/{roc-simulator,device-log-analysis,device-upgrade-check,vending-payment-check}/tests; do
+  python3 -m unittest discover -v -s "$suite" || exit 1
+done
+~~~
+
+仓库测试会在临时目录安装四个技能。联合测试用虚拟主板的两笔现金完成记录生成应用日志和小票样例，逐项核对序号、金额与水量。另用合成台账和升级快照检查应答超时、下一单、回滚、旧进程与运行一致。缺少模拟器时会跳过涉及虚拟串口的测试。验收时检查没有跳过项。
+
+业务程序、实际设备、渠道流水、出票与交付仍按[模拟器清单](skills/roc-simulator/tests/验收清单.md)、[升级清单](skills/device-upgrade-check/tests/验收清单.md)和[收款清单](skills/vending-payment-check/tests/验收清单.md)单独验证。
