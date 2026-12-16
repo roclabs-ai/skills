@@ -24,6 +24,10 @@ description: 为 T113（Tina Linux / TinaLinux）或 T507（Longan / Buildroot�
 
 `--arch` 选择运行编译工具的架构。Apple Silicon 默认用 ARM64，Intel 和 AMD 默认用 AMD64。两种容器生成的目标程序都由板卡决定。保留有明确用途的跨架构配置及旧版本锁定。
 
+## 离线检查技能与 SDK 的兼容性
+
+更新 SDK、dpctl 或发布技能时，在本技能目录运行 `sh scripts/check-sdk.sh "${SDK_ROOT:?}"`。脚本读取同目录的 `sdk.sha256`，核对 SDK 文件和已安装的 dpctl 命令帮助。校验失败时先复核变动。通过只说明文件与记录一致且命令入口可用，实际编译仍需单独验证。
+
 ## 核对结果
 
 - 检查实际生成的主程序与随附库。用 `file` 和工具链里的 `readelf -hAlWdV` 核对位数、指令集、动态加载器、依赖和符号版本。静态程序没有动态加载器，结合构建记录和目标工具链核实。检查输出时避开旧产物。

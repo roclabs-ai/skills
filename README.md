@@ -34,18 +34,19 @@ python3 scripts/install.py embedded-linux-sdk \
 
 ## 维护与发布
 
-技能正文和参考资料在本仓库维护。实际命令、工具版本和镜像由对应 SDK 和 dpctl 决定。新增技能时将入口放入 `skills/<名称>/SKILL.md`，按需提供 `agents/openai.yaml` 和 `references/`，并更新上表。
+技能正文和参考资料在本仓库维护。实际命令、工具版本和镜像由对应 SDK 和 dpctl 决定。新增技能时将入口放入 `skills/<名称>/SKILL.md`，按需提供 `agents/openai.yaml`、`references/` 和 `scripts/`，并更新上表。技能专用的脚本和校验清单跟随技能一起分发。仓库根目录的 `scripts/` 只放公共工具。
 
 当前说明取自 embedded-linux-sdk 提交 `1523cf40f5da4f3adec72f817d3cd143184d9596`，已适配独立安装。dpctl 是 device-platform 提供的命令行工具。SDK 或 dpctl 更新时，以及发布前，运行离线检查。
 
 ```sh
-sh scripts/check-sdk.sh "${SDK_ROOT:?}"
+sh skills/embedded-linux-sdk/scripts/check-sdk.sh "${SDK_ROOT:?}"
 ```
 
 检查覆盖 SDK 入口、两块板的平台清单、镜像校验清单、T113 镜像重建与编译脚本和本机 dpctl 的命令帮助。文件摘要变化表示需要复核。检查具体差异，更新相关参考资料，在对应环境验证受影响的命令。确认兼容后更新上面的提交号，并从本仓库根目录刷新校验清单。
 
 ```sh
-(cd "${SDK_ROOT:?}" && shasum -a 256 sdk platforms/t113/platform.json platforms/t507/platform.json images/SHA256SUMS scripts/build-tina-qt-arm64-oci.sh scripts/t113-docker-build.sh platforms/t113/scripts/t113-docker-build.sh) > scripts/sdk.sha256.new && mv scripts/sdk.sha256.new scripts/sdk.sha256
+manifest=skills/embedded-linux-sdk/scripts/sdk.sha256
+(cd "${SDK_ROOT:?}" && shasum -a 256 sdk platforms/t113/platform.json platforms/t507/platform.json images/SHA256SUMS scripts/build-tina-qt-arm64-oci.sh scripts/t113-docker-build.sh platforms/t113/scripts/t113-docker-build.sh) > "$manifest.new" && mv "$manifest.new" "$manifest"
 ```
 
 离线检查无法验证镜像内容、编译结果或签名。按改动范围验证 T113 和 T507 示例、项目构建和验包，记录实际验证的版本与范围。制包保持 `GIT_SYNC=0 WRITE_USB=0`。
@@ -56,4 +57,4 @@ sh scripts/check-sdk.sh "${SDK_ROOT:?}"
 git archive --format=zip --prefix=skills-release/ -o "skills-$(git rev-parse --short HEAD).zip" HEAD README.md scripts skills tests
 ```
 
-运行 `python3 -m unittest discover -s tests` 可在临时目录验证安装、重复执行、覆盖保护和链接迁移，并检查技能文档的相对链接。
+运行 `python3 -m unittest discover -s tests` 可在临时目录验证安装、重复执行、覆盖保护和链接迁移，检查技能文档的相对链接，并用模拟环境验证单独复制技能后能检查 SDK 文件、识别文件变化。

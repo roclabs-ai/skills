@@ -1,3 +1,5 @@
+import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -10,6 +12,30 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DistributionTest(unittest.TestCase):
+    def test_standalone_sdk_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            skill = base / "copied skill"
+            shutil.copytree(ROOT / "skills/embedded-linux-sdk", skill)
+            manifest = skill / "scripts/sdk.sha256"
+            self.assertIn("sdk", [line.split(maxsplit=1)[1] for line in manifest.read_text().splitlines()])
+            sdk = base / "sample SDK"
+            sdk.mkdir()
+            entry = sdk / "sdk"
+            entry.write_text("#!/bin/sh\nexit 0\n")
+            entry.chmod(0o755)
+            digest = hashlib.sha256(entry.read_bytes()).hexdigest()
+            manifest.write_text(f"{digest}  sdk\n")
+            dpctl = base / "dpctl"
+            dpctl.write_text("#!/bin/sh\necho --probe\n")
+            dpctl.chmod(0o755)
+            env = dict(os.environ, PATH=str(base) + os.pathsep + os.environ["PATH"])
+            cmd = ["sh", str(skill / "scripts/check-sdk.sh"), str(sdk)]
+            subprocess.run(cmd, cwd=base, env=env, check=True, capture_output=True)
+            entry.write_text("#!/bin/sh\nexit 1\n")
+            result = subprocess.run(cmd, cwd=base, env=env, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+
     def test_install_and_migrate(self):
         with tempfile.TemporaryDirectory() as directory:
             dest = Path(directory).resolve() / "project with spaces" / ".agents/skills"
