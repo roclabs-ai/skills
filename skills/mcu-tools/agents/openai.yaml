@@ -1,3 +1,3 @@
 interface:
-  display_name: "MCU 项目工具"
-  short_description: "维护洗车屏页面、点位与资源，管理项目脚本、测试、构建、部署和启动"
+  display_name: "嵌入式工程检查"
+  short_description: "核对目标板和构建环境，选择项目已有的离线测试与实机验收步骤"
