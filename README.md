@@ -8,7 +8,7 @@
 | [roc-simulator](skills/roc-simulator/SKILL.md) | 选择项目已有模拟器，组织本机隔离联调、故障复现与恢复验证。专用脚本和协议测试随模拟器项目维护。 |
 | [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线排查商务机触摸与界面延迟、凌飞特收款与打印、平台升级异常。见[证据判读](skills/device-log-analysis/references/events.md) |
 | [device-upgrade-check](skills/device-upgrade-check/SKILL.md) | 对照应用包、安装回执、激活状态与运行进程，核查升级是否生效。见[验收清单](skills/device-upgrade-check/tests/验收清单.md) |
-| [vending-payment-check](skills/vending-payment-check/SKILL.md) | 凌飞特收款、出水及小票核查，小神龙收款和洗车订单核查。见[验收清单](skills/vending-payment-check/tests/验收清单.md) |
+| [vending-payment-check](skills/vending-payment-check/SKILL.md) | 离线核对单笔收款、交付及凭证，查阅项目文档和测试，区分已确认结果和证据缺口。 |
 | [mcu-tools](skills/mcu-tools/SKILL.md) | 嵌入式工程的目标识别、构建排查、离线验证与实机验收准备 |
 | [embedded-linux-sdk](skills/embedded-linux-sdk/SKILL.md) | T113 和 T507 的 Qt 交叉编译、容器诊断、T113 升级包制作与验签 |
 | [device-autostart](skills/device-autostart/SKILL.md) | 通过 ADB 部署应用并修改 TinaLinux 开机自启。只在需要变更设备时使用 |
@@ -67,16 +67,14 @@ git archive --format=zip --prefix=skills-release/ -o "skills-$(git rev-parse --s
 
 ## 设备技能的离线联合验证
 
-在仓库根目录使用 Python 3.10 或更高版本运行。联合测试使用合成数据，核对日志与小票中的序号、金额和水量，以及应答超时、下一单、升级回滚和实际运行状态。
+在仓库根目录使用 Python 3.10 或更高版本运行。联合测试使用合成数据，对照日志与升级快照中的激活、回滚和实际运行状态。
 
 ~~~sh
-for suite in tests skills/device-log-analysis/tests skills/device-upgrade-check/tests skills/vending-payment-check/tests; do
+for suite in tests skills/device-log-analysis/tests skills/device-upgrade-check/tests; do
   python3 -m unittest discover -v -s "$suite" || exit 1
 done
 ~~~
 
 通用模拟联调流程可独立安装。此前的 `scripts/simulator.py` 已迁到 roc-simulator 项目的 `iot-client/tools/simulator/simulator.py`。虚拟设备和协议测试见该项目的 `iot-client/tools/simulator/README.md`，本仓库的测试无需启动模拟器。
 
-需要对照实际模拟输出时，可将两条脱敏现金完成记录组成 JSON 数组，设置 `TEST_CASH_RECORDS_JSON` 指向该文件后再运行仓库测试。日志和小票联合测试会同时核对固定样例和输入记录。仅使用测试数据。
-
-真实设备、渠道流水、出票与交付按相应工程记录、[升级清单](skills/device-upgrade-check/tests/验收清单.md)和[收款清单](skills/vending-payment-check/tests/验收清单.md)单独验证。
+收款核查只提供通用流程。具体字段、离线复测步骤和现场验收清单见对应项目的 `docs/payment.md`。项目的自动化测试在各自的 `tests/` 中运行，无需安装此 Skill。

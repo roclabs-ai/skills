@@ -2,7 +2,6 @@
 from hashlib import sha256
 import io
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -19,7 +18,7 @@ class DeviceWorkflows(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name)
         self.skills = self.base / 'installed skills'
-        for skill in ('vending-payment-check', 'device-log-analysis', 'device-upgrade-check'):
+        for skill in ('device-log-analysis', 'device-upgrade-check'):
             subprocess.run([sys.executable, ROOT/'scripts/install.py', skill, '--dest', self.skills],
                            check=True, capture_output=True)
 
@@ -37,64 +36,6 @@ class DeviceWorkflows(unittest.TestCase):
         self.assertEqual(proc.returncode, code, err or out)
         self.assertNotIn('PRIVATE-', out + err)
         return json.loads(out)
-
-    def test_pos_timeout_and_next_order(self):
-        # The payment sequence can be reused. The two ledger IDs must stay separate.
-        path = self.base/'pos-payment-ledger.jsonl'
-        rows = []
-        for i, end in enumerate(('operator_required', 'board_ack')):
-            for status in ('pending_board_ack', end):
-                rows.append(dict(id=f'PRIVATE-id{i}', txRef=f'PRIVATE-ref{i}', status=status,
-                                 sequence=3, amount=600, decimalDigits=2, button=1,
-                                 reason='board_ack_timeout' if status == 'operator_required' else '',
-                                 ts=f'2026-12-15T12:00:0{len(rows)}Z'))
-        for n in (1, 4):
-            path.write_text(''.join(json.dumps(r)+'\n' for r in rows[:n]))
-            log = self.invoke('device-log-analysis', path)
-            pay = self.invoke('vending-payment-check','lft','--ledger',path)
-            self.assertEqual(log['flags'].get('no_ledger_result',0), int(n == 1))
-            self.assertEqual(pay['flags'].get('no_ack_result',0), int(n == 1))
-            self.assertEqual([e['line'] for e in log['events']], list(range(1,n+1)))
-        self.assertEqual([r['ledger_status'] for r in pay['records']], ['operator_required','board_ack'])
-        self.assertEqual(pay['records'][0]['evidence'][-1]['reason'], 'board_ack_timeout')
-        self.assertEqual(pay['flags']['no_linked_receipt'], 2)
-        self.assertEqual(len({e['fields']['id'] for e in log['events']}), 2)
-
-    def test_cash_log_and_receipt_agree(self):
-        records = [
-            dict(sequence=17, recordType=1, paidAmount=600, cashInserted=600, waterValue=300),
-            dict(sequence=18, recordType=1, paidAmount=400, cashInserted=400, waterValue=200),
-        ]
-        self.check_cash_exports(records)
-        # Optional independent export. Never launch another project from this suite.
-        source = os.environ.get('TEST_CASH_RECORDS_JSON')
-        if source:
-            with self.subTest(source='external test export'):
-                samples = json.loads(Path(source).read_text(encoding='utf-8'))
-                self.assertIsInstance(samples, list)
-                self.assertEqual(len(samples), 2)
-                self.assertNotEqual(samples[0]['sequence'], samples[1]['sequence'])
-                self.check_cash_exports(samples)
-
-    def check_cash_exports(self, records):
-        log, audit = self.base/'app.log', self.base/'print-provider-audit.log'
-        # Generate both exports from the same two inputs.
-        with log.open('w') as trace, audit.open('w') as receipts:
-            for i, r in enumerate(records):
-                trace.write('[WATER_COMPLETE_HANDLED] seq {sequence} type {recordType} '
-                            'paid {paidAmount} water {waterValue}\n'.format(**r))
-                receipts.write(json.dumps(dict(requestId=f'PRIVATE-request{i}', event='receiptArchived',
-                                               boardRecord=r))+'\n')
-        events = self.invoke('device-log-analysis',log)['events']
-        jobs = self.invoke('vending-payment-check','lft','--audit',audit)['records']
-        self.assertEqual((len(events),len(jobs)), (2,2))
-        for r, event, job in zip(records, events, jobs):
-            self.assertEqual(event['event'], 'WATER_COMPLETE_HANDLED')
-            self.assertEqual(job['board'], 'CASH')
-            board = next(e for e in job['evidence'] if e['event']=='boardRecord')
-            for short, full in [('seq','sequence'),('type','recordType'),('paid','paidAmount'),('water','waterValue')]:
-                self.assertEqual(event['fields'][short], r[full])
-                self.assertEqual(board[full], r[full])
 
     def test_activation_vs_process(self):
         # Same confirmed state, but a different executable can still be running.
