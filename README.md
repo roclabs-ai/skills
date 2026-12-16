@@ -9,6 +9,7 @@
 | [device-log-analysis](skills/device-log-analysis/SKILL.md) | 离线排查商务机触摸与界面延迟、凌飞特收款与打印、平台升级异常。见[证据判读](skills/device-log-analysis/references/events.md) |
 | [device-upgrade-check](skills/device-upgrade-check/SKILL.md) | 对照应用包、安装回执、激活状态与运行进程，核查升级是否生效。见[验收清单](skills/device-upgrade-check/tests/验收清单.md) |
 | [vending-payment-check](skills/vending-payment-check/SKILL.md) | 凌飞特收款、出水及小票核查，小神龙收款和洗车订单核查。见[验收清单](skills/vending-payment-check/tests/验收清单.md) |
+| [mcu-tools](skills/mcu-tools/SKILL.md) | MCU 洗车屏界面、点位、生成校验、模拟器和构建。见[项目接入](skills/mcu-tools/references/integration.md)和[实机清单](skills/mcu-tools/tests/验收清单.md) |
 | [embedded-linux-sdk](skills/embedded-linux-sdk/SKILL.md) | T113 和 T507 的 Qt 交叉编译、容器诊断、T113 升级包制作与验签 |
 | [device-autostart](skills/device-autostart/SKILL.md) | 通过 ADB 部署应用并修改 TinaLinux 开机自启。只在需要变更设备时使用 |
 
@@ -26,7 +27,7 @@ python3 scripts/install.py embedded-linux-sdk
 python3 scripts/install.py embedded-linux-sdk --dest "${APP_REPO:?}/.agents/skills"
 ```
 
-安装其他技能时替换命令中的技能名。重复安装同一来源不会改动文件。遇到已有目录或其他来源的链接时，脚本会停止并显示原位置。
+安装其他技能时替换命令中的技能名。MCU 工程的 Makefile 需要项目内入口，先运行 `python3 skills/mcu-tools/scripts/mcu_project.py --repo "$MCU_REPO"`。已有项目副本时保留原目录，缺少入口时按[接入说明](skills/mcu-tools/references/integration.md)安装。重复安装同一来源不会改动文件。遇到已有目录或其他来源的链接时，脚本会停止并显示原位置。
 
 如果当前链接指向 SDK 仓库内的同名技能，先确认旧路径并把 `SDK_ROOT` 设为 SDK 仓库绝对路径，再执行下列迁移命令。它只切换指向指定位置的链接，保留 SDK 原文件。回退时用旧版本仓库中的安装脚本指定当前链接来源，或将链接重新指向记录的原目录。
 
